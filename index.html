@@ -4101,6 +4101,8 @@ body.night-theme .brand-header-text, body.game-theme .brand-header-text{ color:#
             try { localStorage.removeItem(APP_BACKGROUND_KEY); } catch (e) {}
         }
         function backgroundSessionExpired() {
+            /* Ab session raat 12 baje ke rule se khatam hota hai (neeche offline-session-js), 1 ghanta background wali logout band. */
+            clearAppBackgroundStarted(); return false;
             if (!isMobileDevice()) { clearAppBackgroundStarted(); return false; }
             try {
                 const started = Number(localStorage.getItem(APP_BACKGROUND_KEY) || 0);
@@ -4110,6 +4112,7 @@ body.night-theme .brand-header-text, body.game-theme .brand-header-text{ color:#
         function refreshCloudAfterMobileResume() {
             if (!currentUser || typeof db === 'undefined') return;
             try { db.goOnline(); } catch (e) {}
+            try { if (localStorage.getItem('alqadir_transactions_pending_sync_v1') === '1') { if (typeof syncPendingTransactionsSafely === 'function') syncPendingTransactionsSafely(); return; } } catch (_) {}
             db.ref('pos_transactions').once('value').then(snapshot => {
                 const val=snapshot.val();
                 if(val){
@@ -4556,6 +4559,17 @@ body.night-theme .print-date-bar > div{color:#f4f6f8 !important;}
                 return Promise.reject(err);
             });
         }
+
+        /* OFFLINE START: pehle phone/laptop me save ki hui copy se data chalao (net na ho tab bhi entry ho sake).
+           Firebase connect hote hi peeche se update/merge karta hai. */
+        try {
+            const _offlineTx = safeLocalGet(LOCAL_TX_KEY);
+            if (Array.isArray(_offlineTx) && _offlineTx.length) {
+                transactions = normalizeLoadedTransactions(_offlineTx);
+                cloudTxReady = true;
+                try { populateShopDropdowns(); populateEntryBookersDropdown(); } catch (_) {}
+            }
+        } catch (e) { console.warn('Offline start copy:', e); }
 
         /* FIREBASE TRANSACTIONS */
         db.ref('pos_transactions').once('value', snapshot => {
@@ -9036,6 +9050,50 @@ body.night-theme .print-date-bar > div{color:#f4f6f8 !important;}
   function run(){ try { fix(document); } catch (e) {} }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
   new MutationObserver(function(){ clearTimeout(n); n = setTimeout(run, 400); }).observe(document.body, { childList: true, subtree: true });
+})();
+</script>
+<script id="offline-session-js">
+/* Session rule: login ek baar internet se; phir raat 12 tak chalta rahe.
+   Internet ho to hamesha sync hota rahe. Raat 12 ke baad agar internet nahi ho to auto logout.
+   Offline ki hui entries phone me mehfooz rehti hain aur dobara login/net aane par khud sync hoti hain. */
+(function(){
+  var DAY_KEY = 'alqadir_session_online_day_v1', startedAt = Date.now();
+  function today(){ var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+  function hasUser(){ try { return typeof currentUser !== 'undefined' && !!currentUser; } catch (e) { return false; } }
+  function connected(){ try { return navigator.onLine !== false && firebaseIsConnected === true; } catch (e) { return false; } }
+  function mark(){ try { localStorage.setItem(DAY_KEY, today()); } catch (e) {} }
+  function expire(){
+    try {
+      try { presenceStarted = false; } catch (e) {}
+      try { clearAppBackgroundStarted(); } catch (e) {}
+      persistCurrentUserSession(null);
+      try { localStorage.removeItem(DAY_KEY); } catch (e) {}
+      currentUser = null;
+      document.getElementById('loginOverlay').style.display = 'flex';
+      setLoginError('Raat 12 baj chuke hain aur internet nahi tha, is liye session khatam ho gaya. Internet on karke dobara login karein. Offline ki hui entries mehfooz hain, login ke baad khud sync ho jayengi.', 'both');
+    } catch (e) { console.warn('Session expire:', e); }
+  }
+  function check(){
+    if (!hasUser()) return;
+    if (connected()) { mark(); return; }
+    var saved = null; try { saved = localStorage.getItem(DAY_KEY); } catch (e) {}
+    if (saved === today()) return;
+    if (navigator.onLine !== false && Date.now() - startedAt < 12000) return;   /* abhi connect ho raha ho sakta hai */
+    if (!saved) { mark(); return; }                                              /* is update se pehle ka session: aaj ka maan lo */
+    expire();
+  }
+  function untilMidnight(){ var n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1, 0, 0, 2).getTime() - n.getTime(); }
+  function scheduleMidnight(){ setTimeout(function(){ check(); scheduleMidnight(); }, untilMidnight()); }
+  scheduleMidnight();
+  setInterval(check, 5000);
+  ['online', 'offline', 'focus'].forEach(function(ev){ window.addEventListener(ev, function(){ setTimeout(check, 300); }); });
+  document.addEventListener('visibilitychange', function(){ if (document.visibilityState === 'visible') check(); });
+  /* pending offline entries ko net aate hi dobara bhejte raho */
+  setInterval(function(){
+    try {
+      if (hasUser() && connected() && localStorage.getItem('alqadir_transactions_pending_sync_v1') === '1' && typeof syncPendingTransactionsSafely === 'function') syncPendingTransactionsSafely();
+    } catch (e) {}
+  }, 20000);
 })();
 </script>
 <script id="route-day-report-js">

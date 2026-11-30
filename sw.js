@@ -31,7 +31,11 @@ self.addEventListener('fetch', event => {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_NAME);
       try {
-        const response = await fetch(req);
+        const cachedNow = await cache.match(req);
+        const netPromise = fetch(req);
+        const response = cachedNow
+          ? await Promise.race([netPromise, new Promise((_, rej) => setTimeout(() => rej(new Error('slow network')), 4000))])
+          : await netPromise;
         if (response && response.ok) cache.put(req, response.clone()).catch(() => {});
         return response;
       } catch (err) {
