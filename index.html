@@ -2770,12 +2770,30 @@ html.zoom-btn-dragging, html.zoom-btn-dragging body{ overscroll-behavior:none !i
         <div id="routeDay" class="tab-content admin-only">
             <div class="rd-sched-wrap no-print">
                 <div class="backup-box" style="display:block;border-color:#d1121d;background:var(--card-bg);">
-                    <h3>📅 Route Schedule — kis din kaun sa route</h3>
-                    <p style="font-size:12px;color:#666;margin:0 0 8px;">Har route (booker) ke samne un din ko tick karein jin din wo route chalta hai. Aik route kai dinon me ho sakta hai. Phir neeche din select karke us din ka report print karein.</p>
-                    <div style="overflow:auto;"><table class="rd-sched-table" id="rdSchedTable"><thead></thead><tbody></tbody></table></div>
+                    <h3>🛣️ 1) Route Banayen (route ka naam + booker + din)</h3>
+                    <p style="font-size:12px;color:#666;margin:0 0 8px;">Aik booker ke kai routes ho sakte hain (jaise Saddar, Model Town). Route ka naam likhein, booker chunein aur jin din wo route chalta hai wo tick karein.</p>
+                    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+                        <input type="text" id="rdRName" placeholder="Route ka naam" style="width:190px;">
+                        <select id="rdRBooker" style="width:auto;padding:8px;"></select>
+                        <div id="rdRDays" style="display:flex;gap:8px;flex-wrap:wrap;"></div>
+                        <button type="button" class="btn-add" style="grid-column:auto;padding:9px 16px;" onclick="rdSaveRoute()">💾 Route Save</button>
+                        <span id="rdRStatus" style="font-size:13px;"></span>
+                    </div>
+                    <div style="overflow:auto;margin-top:10px;"><table class="rd-sched-table" id="rdRouteTable"><thead><tr><th class="text-left">Route</th><th class="text-left">Booker</th><th>Din</th><th class="no-print">Action</th></tr></thead><tbody></tbody></table></div>
+                </div>
+                <div class="backup-box" style="display:block;border-color:#d1121d;background:var(--card-bg);margin-top:12px;">
+                    <h3>🏪 2) Dukan ko Route Dein</h3>
+                    <p style="font-size:12px;color:#666;margin:0 0 8px;">Booker chunein, phir har dukan ke samne uska route chunein. Bohat dukanon ko ek sath route dene ke liye search karke neeche "Sab ko lagayen" use karein.</p>
+                    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px;">
+                        <select id="rdABooker" onchange="rdAssignRender()" style="width:auto;padding:8px;"></select>
+                        <input type="text" id="rdASearch" placeholder="🔍 Dukan search" oninput="rdAssignRender()" style="width:170px;">
+                        <select id="rdABulk" style="width:auto;padding:8px;"></select>
+                        <button type="button" class="btn-add" style="grid-column:auto;background:#6c757d;padding:8px 12px;font-size:13px;" onclick="rdBulkApply()">Sab dikhayi di dukanon ko lagayen</button>
+                    </div>
+                    <div style="overflow:auto;max-height:340px;"><table class="rd-sched-table" id="rdAssignTable"><thead><tr><th style="width:50px;">#</th><th class="text-left">Dukan</th><th>Route</th></tr></thead><tbody></tbody></table></div>
                     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px;">
-                        <button type="button" class="btn-add" style="grid-column:auto;padding:9px 16px;" onclick="rdSaveSchedule()">💾 Save Schedule</button>
-                        <span id="rdSchedStatus" style="font-size:13px;"></span>
+                        <button type="button" class="btn-add" style="grid-column:auto;padding:9px 16px;" onclick="rdSaveAssign()">💾 Dukan Routes Save</button>
+                        <span id="rdAStatus" style="font-size:13px;"></span>
                     </div>
                 </div>
             </div>
@@ -9099,14 +9117,17 @@ body.night-theme .print-date-bar > div{color:#f4f6f8 !important;}
 <script id="route-day-report-js">
 (function(){
   var DAYS = [ {n:1,en:'Monday',s:'Mon'}, {n:2,en:'Tuesday',s:'Tue'}, {n:3,en:'Wednesday',s:'Wed'}, {n:4,en:'Thursday',s:'Thu'}, {n:5,en:'Friday',s:'Fri'}, {n:6,en:'Saturday',s:'Sat'}, {n:0,en:'Sunday',s:'Sun'} ];
-  var SKEY = 'alqadir_route_schedule_v1';
-  var schedule = {}; try { schedule = JSON.parse(localStorage.getItem(SKEY) || '{}') || {}; } catch (e) {}
-  var bound = false, dirty = false, list = [];
+  var RK = 'alqadir_routes_v1', SK = 'alqadir_shoproutes_v1';
+  function load(k){ try { return JSON.parse(localStorage.getItem(k) || '{}') || {}; } catch (e) { return {}; } }
+  var routes = load(RK), shopMap = load(SK), bound = false, aList = [];
   function $(id){ return document.getElementById(id); }
   function esc(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
-  function key(name){ return String(name).trim().toUpperCase().replace(/[.#$\[\]\/]/g, '_'); }
-  function daysOf(name){ var r = schedule[key(name)]; return (r && Array.isArray(r.days)) ? r.days.map(Number) : []; }
+  function fk(s){ return String(s == null ? '' : s).trim().toUpperCase().replace(/[.#$\[\]\/]/g, '_'); }
+  function rid(b, n){ return fk(b) + '__' + fk(n); }
+  function smk(shop, b){ return fk(normalizeShopKey(shop)) + '||' + fk(b); }
   function money(v){ return (Number(v) || 0).toLocaleString(); }
+  function isAdmin(){ return currentUser && currentUser.role === 'admin'; }
+  function save(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   function allBookers(){
     var set = new Set();
     (Array.isArray(transactions) ? transactions : []).forEach(function(t){
@@ -9120,100 +9141,177 @@ body.night-theme .print-date-bar > div{color:#f4f6f8 !important;}
     });
     return Array.from(set).sort(function(a, b){ return a.localeCompare(b); });
   }
+  function routeList(){
+    return Object.keys(routes).map(function(k){ var r = routes[k] || {}; return { id: k, name: r.name || '', booker: String(r.booker || '').toUpperCase(), days: Array.isArray(r.days) ? r.days.map(Number) : [] }; })
+      .filter(function(r){ return r.name; })
+      .sort(function(a, b){ return a.booker.localeCompare(b.booker) || a.name.localeCompare(b.name); });
+  }
+  function rerender(){ if ($('routeDay') && $('routeDay').classList.contains('active')) { renderRouteSetup(); renderRouteDayReport(); } }
   function bind(){
     if (bound || typeof db === 'undefined') return; bound = true;
-    db.ref('pos_route_schedule').on('value', function(snap){
-      schedule = snap.val() || {};
-      try { localStorage.setItem(SKEY, JSON.stringify(schedule)); } catch (e) {}
-      if ($('routeDay') && $('routeDay').classList.contains('active')) { if (!dirty) renderSchedule(); renderRouteDayReport(); }
-    });
+    db.ref('pos_routes').on('value', function(s){ routes = s.val() || {}; save(RK, routes); rerender(); });
+    db.ref('pos_shop_routes').on('value', function(s){ shopMap = s.val() || {}; save(SK, shopMap); rerender(); });
   }
-  function renderSchedule(){
-    list = allBookers();
-    var t = $('rdSchedTable'); if (!t) return;
-    t.tHead.innerHTML = '<tr><th style="text-align:left;">Route (Booker)</th>' + DAYS.map(function(d){ return '<th>' + d.s + '</th>'; }).join('') + '</tr>';
-    t.tBodies[0].innerHTML = list.length ? list.map(function(b, i){
-      var ds = daysOf(b);
-      return '<tr><td class="rd-name">' + esc(b) + '</td>' + DAYS.map(function(d){ return '<td><input type="checkbox" data-rd="' + i + '" data-day="' + d.n + '"' + (ds.indexOf(d.n) >= 0 ? ' checked' : '') + '></td>'; }).join('') + '</tr>';
-    }).join('') : '<tr><td colspan="8">Abhi koi booker/route nahi mila. Pehle Users me Booker banayein ya ledger me entries aane dein.</td></tr>';
-    t.tBodies[0].querySelectorAll('input').forEach(function(c){ c.addEventListener('change', function(){ dirty = true; $('rdSchedStatus').textContent = 'Tabdeeli save nahi hui — Save Schedule dabayen.'; $('rdSchedStatus').style.color = '#8a5b00'; }); });
+  /* ---------- 1) Route banao (naam + booker + din) ---------- */
+  function renderRouteSetup(){
+    var bs = allBookers(), sel = $('rdRBooker'); if (!sel) return;
+    var prev = sel.value;
+    sel.innerHTML = bs.map(function(b){ return '<option value="' + esc(b) + '">' + esc(b) + '</option>'; }).join('') || '<option value="">(koi booker nahi)</option>';
+    if (prev && bs.indexOf(prev) >= 0) sel.value = prev;
+    var dbox = $('rdRDays');
+    if (dbox && !dbox.children.length) dbox.innerHTML = DAYS.map(function(d){ return '<label style="display:flex;align-items:center;gap:3px;font-size:13px;"><input type="checkbox" data-d="' + d.n + '"> ' + d.s + '</label>'; }).join('');
+    var rl = routeList(), t = $('rdRouteTable');
+    if (t) t.tBodies[0].innerHTML = rl.length ? rl.map(function(r){
+      return '<tr><td class="text-left"><strong>' + esc(r.name) + '</strong></td><td class="text-left">' + esc(r.booker) + '</td><td>' +
+        (r.days.length ? DAYS.filter(function(d){ return r.days.indexOf(d.n) >= 0; }).map(function(d){ return d.s; }).join(', ') : '<i>din nahi</i>') +
+        '</td><td class="no-print"><button type="button" class="btn-edit" data-edit="' + esc(r.id) + '">✏️</button> <button type="button" class="btn-delete" data-del="' + esc(r.id) + '">🗑️</button></td></tr>';
+    }).join('') : '<tr><td colspan="4">Abhi koi route nahi. Upar naam, booker aur din chun kar add karein.</td></tr>';
+    if (t) {
+      t.querySelectorAll('[data-edit]').forEach(function(b){ b.onclick = function(){ editRoute(b.getAttribute('data-edit')); }; });
+      t.querySelectorAll('[data-del]').forEach(function(b){ b.onclick = function(){ delRoute(b.getAttribute('data-del')); }; });
+    }
+    renderAssign();
   }
-  window.rdSaveSchedule = function(){
-    if (!currentUser || currentUser.role !== 'admin') return;
-    var out = {};
-    list.forEach(function(b, i){
-      var ds = [];
-      document.querySelectorAll('#rdSchedTable input[data-rd="' + i + '"]').forEach(function(c){ if (c.checked) ds.push(Number(c.getAttribute('data-day'))); });
-      if (ds.length) out[key(b)] = { name: b, days: ds };
-    });
-    var st = $('rdSchedStatus'); st.style.color = '#555'; st.textContent = 'Save ho raha hai...';
-    schedule = out; try { localStorage.setItem(SKEY, JSON.stringify(out)); } catch (e) {}
-    db.ref('pos_route_schedule').set(Object.keys(out).length ? out : null).then(function(){
-      dirty = false; st.style.color = '#1a7f37'; st.textContent = '✅ Schedule save ho gaya.'; renderRouteDayReport();
-    }).catch(function(){ st.style.color = '#b00020'; st.textContent = '⚠️ Firebase par save nahi hua (internet / Rules check karein).'; });
+  function editRoute(id){
+    var r = routes[id]; if (!r) return;
+    $('rdRBooker').value = String(r.booker || '').toUpperCase(); $('rdRName').value = r.name || '';
+    document.querySelectorAll('#rdRDays input').forEach(function(c){ c.checked = (r.days || []).map(Number).indexOf(Number(c.getAttribute('data-d'))) >= 0; });
+    $('rdRName').focus();
+  }
+  function delRoute(id){
+    var r = routes[id]; if (!r || !confirm('Route "' + r.name + '" delete karein? Is ki dukanon ka route khali ho jayega.')) return;
+    delete routes[id]; save(RK, routes); db.ref('pos_routes/' + id).remove(); renderRouteSetup(); renderRouteDayReport();
+  }
+  window.rdSaveRoute = function(){
+    if (!isAdmin()) return;
+    var b = $('rdRBooker').value, n = $('rdRName').value.trim(), st = $('rdRStatus'), ds = [];
+    document.querySelectorAll('#rdRDays input:checked').forEach(function(c){ ds.push(Number(c.getAttribute('data-d'))); });
+    if (!b) { st.style.color = '#b00020'; st.textContent = 'Booker chunein.'; return; }
+    if (!n) { st.style.color = '#b00020'; st.textContent = 'Route ka naam likhein.'; return; }
+    var id = rid(b, n), rec = { name: n, booker: b, days: ds };
+    routes[id] = rec; save(RK, routes);
+    db.ref('pos_routes/' + id).set(rec).then(function(){ st.style.color = '#1a7f37'; st.textContent = '✅ Route save ho gaya.'; })
+      .catch(function(){ st.style.color = '#b00020'; st.textContent = '⚠️ Firebase par save nahi hua (internet / Rules).'; });
+    $('rdRName').value = ''; document.querySelectorAll('#rdRDays input').forEach(function(c){ c.checked = false; });
+    renderRouteSetup(); renderRouteDayReport();
   };
+  /* ---------- 2) Dukan ko route do ---------- */
+  function shopsOf(b){
+    var m = {};
+    (Array.isArray(transactions) ? transactions : []).forEach(function(t){
+      if (!t || !t.shop) return;
+      var tb = String(t.booker || t.orderBooker || t.bookerName || '').trim().toUpperCase(); if (tb !== b) return;
+      var k = fk(normalizeShopKey(t.shop)); if (!m[k]) m[k] = String(t.shop).trim();
+    });
+    return Object.keys(m).map(function(k){ return m[k]; }).sort(function(a, c){ return a.localeCompare(c); });
+  }
+  function routeOptions(b, cur){
+    return '<option value="">-- route nahi --</option>' + routeList().filter(function(r){ return r.booker === b; }).map(function(r){ return '<option value="' + esc(r.name) + '"' + (r.name === cur ? ' selected' : '') + '>' + esc(r.name) + '</option>'; }).join('');
+  }
+  function renderAssign(){
+    var bs = allBookers(), sel = $('rdABooker'); if (!sel) return;
+    var prev = sel.value;
+    sel.innerHTML = bs.map(function(b){ return '<option value="' + esc(b) + '">' + esc(b) + '</option>'; }).join('');
+    sel.value = (prev && bs.indexOf(prev) >= 0) ? prev : (bs[0] || '');
+    var b = sel.value, q = ($('rdASearch').value || '').toLowerCase();
+    aList = shopsOf(b).filter(function(s){ return !q || s.toLowerCase().indexOf(q) >= 0; });
+    var bulk = $('rdABulk'); bulk.innerHTML = routeOptions(b, '');
+    var t = $('rdAssignTable');
+    t.tBodies[0].innerHTML = aList.length ? aList.map(function(s, i){
+      var cur = shopMap[smk(s, b)] || '';
+      return '<tr><td class="text-center">' + (i + 1) + '</td><td class="text-left">' + esc(s) + '</td><td><select data-shop="' + i + '" style="padding:5px;width:100%;">' + routeOptions(b, cur) + '</select></td></tr>';
+    }).join('') : '<tr><td colspan="3">Is booker ki koi dukan nahi mili.</td></tr>';
+  }
+  window.rdAssignRender = renderAssign;
+  window.rdBulkApply = function(){
+    var v = $('rdABulk').value;
+    document.querySelectorAll('#rdAssignTable select[data-shop]').forEach(function(s){ s.value = v; });
+    $('rdAStatus').style.color = '#555'; $('rdAStatus').textContent = 'Ab "Dukan Routes Save" dabayein.';
+  };
+  window.rdSaveAssign = function(){
+    if (!isAdmin()) return;
+    var b = $('rdABooker').value, upd = {}, st = $('rdAStatus');
+    document.querySelectorAll('#rdAssignTable select[data-shop]').forEach(function(s){
+      var shop = aList[Number(s.getAttribute('data-shop'))], k = smk(shop, b);
+      if (s.value) { upd[k] = s.value; shopMap[k] = s.value; } else { upd[k] = null; delete shopMap[k]; }
+    });
+    save(SK, shopMap); st.style.color = '#555'; st.textContent = 'Save ho raha hai...';
+    db.ref('pos_shop_routes').update(upd).then(function(){ st.style.color = '#1a7f37'; st.textContent = '✅ Dukan routes save ho gaye.'; renderRouteDayReport(); })
+      .catch(function(){ st.style.color = '#b00020'; st.textContent = '⚠️ Firebase par save nahi hua (internet / Rules).'; });
+  };
+  /* ---------- 3) Din wali report ---------- */
   function setupControls(){
     var sel = $('rdDay'); if (!sel || sel.options.length) return;
-    var today = new Date().getDay();
     sel.innerHTML = '<option value="ALL">-- Sab routes (din ke baghair) --</option>' + DAYS.map(function(d){ return '<option value="' + d.n + '">' + d.en + '</option>'; }).join('');
-    sel.value = String(today);
+    sel.value = String(new Date().getDay());
   }
   window.renderRouteDayReport = function(){
-    var box = $('routeDayReport'); if (!box || !currentUser || currentUser.role !== 'admin') return;
+    var box = $('routeDayReport'); if (!box || !isAdmin()) return;
     setupControls();
     var day = $('rdDay').value, routeSel = $('rdRoute').value, asOf = $('rdDate').value, mode = $('rdFilter').value, blank = $('rdBlank').checked;
-    var bookers = allBookers();
-    var dayRoutes = day === 'ALL' ? bookers.slice() : bookers.filter(function(b){ return daysOf(b).indexOf(Number(day)) >= 0; });
+    var all = routeList();
+    var dayRoutes = day === 'ALL' ? all : all.filter(function(r){ return r.days.indexOf(Number(day)) >= 0; });
     var rs = $('rdRoute'), prev = rs.value;
-    rs.innerHTML = '<option value="ALL">-- ' + (day === 'ALL' ? 'Sab routes' : 'Us din ke sab routes') + ' --</option>' + bookers.map(function(b){ return '<option value="' + esc(b) + '">' + esc(b) + '</option>'; }).join('');
-    rs.value = (prev && bookers.indexOf(prev) >= 0) ? prev : 'ALL'; routeSel = rs.value;
-    var routes = routeSel === 'ALL' ? dayRoutes : [routeSel];
+    rs.innerHTML = '<option value="ALL">-- ' + (day === 'ALL' ? 'Sab routes' : 'Us din ke sab routes') + ' --</option>' + dayRoutes.map(function(r){ return '<option value="' + esc(r.id) + '">' + esc(r.name) + ' (' + esc(r.booker) + ')</option>'; }).join('');
+    rs.value = dayRoutes.some(function(r){ return r.id === prev; }) ? prev : 'ALL'; routeSel = rs.value;
+    var show = routeSel === 'ALL' ? dayRoutes : dayRoutes.filter(function(r){ return r.id === routeSel; });
     var dayName = day === 'ALL' ? 'ALL ROUTES' : DAYS.filter(function(d){ return String(d.n) === day; })[0].en.toUpperCase();
     try { setReportAsOfDate('Route Day Report — ' + dayName, asOf); } catch (e) {}
 
     var tx = (typeof getFilteredTransactionsForUser === 'function' ? getFilteredTransactionsForUser() : transactions) || [];
-    var byRoute = {};
+    var shopsBy = {};
     tx.forEach(function(t){
       if (!t || !t.shop) return;
       var b = String(t.booker || t.orderBooker || t.bookerName || '').trim().toUpperCase(); if (!b) return;
       if (asOf && !transactionDateOnOrBefore(t, asOf)) return;
-      var sk = normalizeShopKey(t.shop), m = byRoute[b] || (byRoute[b] = {});
-      var r = m[sk] || (m[sk] = { name: String(t.shop).toString().trim(), credit: 0, recovery: 0 });
+      var k = smk(t.shop, b), r = shopsBy[k] || (shopsBy[k] = { name: String(t.shop).trim(), booker: b, credit: 0, recovery: 0 });
       r.credit += parseFloat(t.credit) || 0; r.recovery += parseFloat(t.recovery) || 0;
     });
-
-    var html = '', gShops = 0, gBal = 0, shown = 0;
-    routes.forEach(function(b){
-      var shops = byRoute[b] || {}, rows = [], tCr = 0, tRe = 0, tBal = 0;
-      Object.keys(shops).sort(function(a, c){ return shops[a].name.localeCompare(shops[c].name); }).forEach(function(k){
-        var s = shops[k], bal = s.credit - s.recovery;
+    var routeKeys = {}; all.forEach(function(r){ routeKeys[rid(r.booker, r.name)] = 1; });
+    function shopsFor(r){
+      return Object.keys(shopsBy).filter(function(k){ var s = shopsBy[k]; return s.booker === r.booker && shopMap[k] === r.name; })
+        .map(function(k){ return shopsBy[k]; }).sort(function(a, c){ return a.name.localeCompare(c.name); });
+    }
+    function block(title, sub, list){
+      var rows = [], tCr = 0, tRe = 0, tBal = 0;
+      list.forEach(function(s){
+        var bal = s.credit - s.recovery;
         if (mode === 'HIDE_ZERO' && bal === 0) return;
         if (mode === 'POSITIVE' && bal <= 0) return;
         if (mode === 'NEGATIVE' && bal >= 0) return;
         tCr += s.credit; tRe += s.recovery; tBal += bal;
-        rows.push('<tr><td class="text-center">' + (rows.length + 1) + '</td><td class="text-left"><strong>' + esc(s.name) + '</strong></td>' +
+        rows.push('<tr><td class="text-center">' + (rows.length + 1) + '</td><td class="text-left"><strong>' + esc(s.name) + '</strong></td>' + (sub ? '<td class="text-left">' + esc(s.booker) + '</td>' : '') +
           '<td class="text-right">' + money(s.credit) + '</td><td class="text-right">' + money(s.recovery) + '</td><td class="text-right">' + formatBalance(bal) + '</td>' +
           (blank ? '<td style="min-width:90px;"></td><td style="min-width:110px;"></td>' : '') + '</tr>');
       });
-      shown++; gShops += rows.length; gBal += tBal;
-      html += '<div class="rd-block"><div class="rd-head"><span>🛣️ Route: ' + esc(b) + ' — ' + esc(dayName) + '</span><span>Shops: ' + rows.length + ' &nbsp;|&nbsp; Balance: ' + money(tBal) + '</span></div>' +
-        '<div class="table-responsive"><table><thead><tr><th style="width:50px;">S.No</th><th class="text-left">Shop Name</th><th class="text-right">Total Credit</th><th class="text-right">Total Recovery</th><th class="text-right">Balance</th>' +
+      var cols = 5 + (sub ? 1 : 0) + (blank ? 2 : 0);
+      return { cnt: rows.length, bal: tBal, html: '<div class="rd-block"><div class="rd-head"><span>' + title + '</span><span>Shops: ' + rows.length + ' &nbsp;|&nbsp; Balance: ' + money(tBal) + '</span></div>' +
+        '<div class="table-responsive"><table><thead><tr><th style="width:50px;">S.No</th><th class="text-left">Shop Name</th>' + (sub ? '<th class="text-left">Booker</th>' : '') + '<th class="text-right">Total Credit</th><th class="text-right">Total Recovery</th><th class="text-right">Balance</th>' +
         (blank ? '<th>Aaj ki Recovery</th><th>Remarks</th>' : '') + '</tr></thead><tbody>' +
-        (rows.length ? rows.join('') : '<tr><td colspan="' + (blank ? 7 : 5) + '" class="text-center">Is route me filter ke mutabiq koi shop nahi.</td></tr>') +
-        '</tbody><tfoot><tr><td></td><td class="text-left"><strong>ROUTE TOTAL</strong></td><td class="text-right"><strong>' + money(tCr) + '</strong></td><td class="text-right"><strong>' + money(tRe) + '</strong></td><td class="text-right"><strong>' + money(tBal) + '</strong></td>' + (blank ? '<td></td><td></td>' : '') + '</tr></tfoot></table></div></div>';
-    });
-    if (!shown) {
-      html = '<div class="card" style="padding:16px;"><b>' + (day === 'ALL' ? 'Koi route nahi mila.' : esc(dayName) + ' ke liye koi route set nahi.') + '</b><br><span style="font-size:13px;color:#666;">Upar Route Schedule me is din ke samne routes tick karke Save Schedule dabayen.</span></div>';
-    } else {
-      html = '<div class="summary-card" style="margin-bottom:10px;"><div class="card"><h3>Din</h3><p>' + esc(dayName) + '</p></div><div class="card"><h3>Routes</h3><p>' + shown + '</p></div><div class="card"><h3>Total Shops</h3><p>' + gShops + '</p></div><div class="card"><h3>Total Balance</h3><p>Rs. ' + money(gBal) + '</p></div></div>' + html;
+        (rows.length ? rows.join('') : '<tr><td colspan="' + cols + '" class="text-center">Filter ke mutabiq koi shop nahi.</td></tr>') +
+        '</tbody><tfoot><tr><td></td><td class="text-left"><strong>TOTAL</strong></td>' + (sub ? '<td></td>' : '') + '<td class="text-right"><strong>' + money(tCr) + '</strong></td><td class="text-right"><strong>' + money(tRe) + '</strong></td><td class="text-right"><strong>' + money(tBal) + '</strong></td>' + (blank ? '<td></td><td></td>' : '') + '</tr></tfoot></table></div></div>' };
     }
-    box.innerHTML = html;
+    var html = '', gShops = 0, gBal = 0;
+    show.forEach(function(r){
+      var b = block('🛣️ Route: ' + esc(r.name) + ' &nbsp;|&nbsp; 👔 Booker: ' + esc(r.booker) + ' — ' + esc(dayName), false, shopsFor(r));
+      html += b.html; gShops += b.cnt; gBal += b.bal;
+    });
+    var noRoute = '';
+    if (day === 'ALL' && routeSel === 'ALL') {
+      var un = Object.keys(shopsBy).filter(function(k){ var s = shopsBy[k]; return !shopMap[k] || !routeKeys[rid(s.booker, shopMap[k])]; }).map(function(k){ return shopsBy[k]; })
+        .sort(function(a, c){ return a.booker.localeCompare(c.booker) || a.name.localeCompare(c.name); });
+      if (un.length) { var u = block('⚠️ Bina route wali dukanein', true, un); if (u.cnt) noRoute = u.html; }
+    }
+    if (!show.length) {
+      html = '<div class="card" style="padding:16px;"><b>' + (day === 'ALL' ? 'Abhi koi route nahi bana.' : esc(dayName) + ' ke liye koi route set nahi.') + '</b><br><span style="font-size:13px;color:#666;">Upar "Route Banayen" me route ka naam, booker aur din chun kar add karein, phir dukanon ko route dein.</span></div>';
+    } else {
+      html = '<div class="summary-card" style="margin-bottom:10px;"><div class="card"><h3>Din</h3><p>' + esc(dayName) + '</p></div><div class="card"><h3>Routes</h3><p>' + show.length + '</p></div><div class="card"><h3>Total Shops</h3><p>' + gShops + '</p></div><div class="card"><h3>Total Balance</h3><p>Rs. ' + money(gBal) + '</p></div></div>' + html;
+    }
+    box.innerHTML = html + noRoute;
   };
   window.renderRouteDay = function(){
-    if (!currentUser || currentUser.role !== 'admin') return;
-    bind(); setupControls();
-    if (!dirty) renderSchedule();
-    renderRouteDayReport();
+    if (!isAdmin()) return;
+    bind(); setupControls(); renderRouteSetup(); renderRouteDayReport();
   };
 })();
 </script>
