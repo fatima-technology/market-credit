@@ -2768,7 +2768,7 @@ html.zoom-btn-dragging, html.zoom-btn-dragging body{ overscroll-behavior:none !i
 
                 <!-- ROUTE DAY REPORT TAB (admin): har din ke routes + print -->
         <div id="routeDay" class="tab-content admin-only">
-            <div class="rd-sched-wrap no-print">
+            <div class="rd-sched-wrap no-print" id="rdSetupWrap">
                 <div class="backup-box" style="display:block;border-color:#d1121d;background:var(--card-bg);">
                     <h3>🛣️ 1) Route Banayen (route ka naam + booker + din)</h3>
                     <p style="font-size:12px;color:#666;margin:0 0 8px;">Aik booker ke kai routes ho sakte hain (jaise Saddar, Model Town). Route ka naam likhein, booker chunein aur jin din wo route chalta hai wo tick karein.</p>
@@ -2899,6 +2899,10 @@ html.zoom-btn-dragging, html.zoom-btn-dragging body{ overscroll-behavior:none !i
                         <option value="">-- Select Order Booker --</option>
                     </select>
                 </div>
+                <div class="form-group" id="entryRouteGroup">
+                    <label>Route:</label>
+                    <select id="entryRoute"><option value="">-- Sab dukanein --</option></select>
+                </div>
                 <div class="form-group">
                     <label>Shop Name <span class="required-star">*</span>:</label>
                     <input type="text" id="shopName" list="shopSuggestionsList" placeholder="Select or Type Shop Name..." required autocomplete="off" oninput="showLiveShopBalance(this.value)">
@@ -2987,7 +2991,7 @@ html.zoom-btn-dragging, html.zoom-btn-dragging body{ overscroll-behavior:none !i
                 <div>
                     <strong style="color:#1D6F42; font-size:15px;">📂 Bulk Entry Upload (via CSV)</strong>
                     <p style="margin:3px 0 0 0; font-size:12px; color:#555;">Select your CSV file to import multiple daily entries at once.<br>
-                    <small style="color:#888;">CSV Header format: <b>date,booker,shop,ref,credit,recovery</b></small></p>
+                    <small style="color:#888;">CSV Header format: <b>date,booker,route,shop,ref,credit,recovery</b> (<b>route</b> ka column optional hai; na ho to purani format bhi chalti hai)</small></p>
                 </div>
                 <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
                     <button class="btn-excel" style="background:#007bff; padding:10px 14px; font-size:13px;" onclick="downloadCSVSample()">📥 Download CSV Sample</button>
@@ -5192,6 +5196,7 @@ body.night-theme .print-date-bar > div{color:#f4f6f8 !important;}
             document.querySelectorAll('.admin-only').forEach(el => el.style.display = '');
             document.querySelectorAll('.admin-only-content').forEach(el => el.style.display = '');
             document.querySelectorAll('.booker-export-hide').forEach(el => el.style.display = '');
+            document.querySelectorAll('.booker-tab').forEach(el => { el.hidden = false; el.style.removeProperty('display'); });
 
             const role = String(currentUser.role || '').toLowerCase();
             document.body.classList.toggle('shop-login-view', role === 'shop');
@@ -5232,7 +5237,10 @@ body.night-theme .print-date-bar > div{color:#f4f6f8 !important;}
                 });
                 document.getElementById('tabDashBtn').style.display = '';
                 document.getElementById('tabLedgerBtn').style.display = '';
-                document.getElementById('tabBookerBtn').style.display = '';
+                // Booker: sirf Dashboard (aaj ke route ka data), Shop Ledger aur Route Day Report. Booker Detail nahi.
+                document.querySelectorAll('.booker-tab').forEach(el => { el.hidden = true; el.style.setProperty('display', 'none', 'important'); });
+                ['tabRouteDayBtn','routeDay'].forEach(id => { const el = document.getElementById(id); if (el) { el.hidden = false; el.style.removeProperty('display'); } });
+                document.querySelectorAll(".app-drawer button[onclick*=\"'routeDay'\"]").forEach(el => { el.hidden = false; el.style.removeProperty('display'); });
                 document.querySelectorAll('.booker-export-hide').forEach(el => el.style.display = 'none');
                 keepCurrentTabOrOpen('dashboard', 'tabDashBtn');
                 return;
@@ -5784,6 +5792,11 @@ body.night-theme .print-date-bar > div{color:#f4f6f8 !important;}
                 document.getElementById('dashBookerFilterContainer').style.display = 'none';
             } else {
                 document.getElementById('dashBookerFilterContainer').style.display = 'flex';
+            }
+
+            { const _n = document.getElementById('rdDashNote'); if (_n && !(currentUser && currentUser.role === 'booker')) _n.remove(); }
+            if (currentUser && currentUser.role === 'booker' && typeof window.rdBookerDashFilter === 'function') {
+                userTx = window.rdBookerDashFilter(userTx);
             }
 
             if (toDate) {
@@ -6359,9 +6372,9 @@ body.night-theme .print-date-bar > div{color:#f4f6f8 !important;}
         /* CSV BULK ENTRY */
         function downloadCSVSample() {
             const csv = [
-                ['date','booker','shop','ref','credit','recovery'],
-                ['17-09-2026','WAQAS','SAMPLE SHOP','BILL-001','5000','0'],
-                ['17-09-2026','NADEEM','SAMPLE SHOP 2','BILL-002','0','2500']
+                ['date','booker','route','shop','ref','credit','recovery'],
+                ['17-09-2026','WAQAS','SADDAR','SAMPLE SHOP','BILL-001','5000','0'],
+                ['17-09-2026','NADEEM','MODEL TOWN','SAMPLE SHOP 2','BILL-002','0','2500']
             ].map(row => row.map(value => {
                 const text = value == null ? '' : String(value);
                 return /[",\n\r]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text;
@@ -6590,6 +6603,7 @@ body.night-theme .print-date-bar > div{color:#f4f6f8 !important;}
                 return;
             }
             transactions.push(...data.imported);
+            if (typeof window.rdApplyImportRoutes === 'function') window.rdApplyImportRoutes(data.imported);
             saveTransactionsToCloud();
             renderTransactions();
             populateEntryBookersDropdown();
@@ -6640,6 +6654,7 @@ body.night-theme .print-date-bar > div{color:#f4f6f8 !important;}
                         const bookerRaw = String(row[col.booker] ?? '').trim();
                         const booker = normalizeBookerMatchName(bookerRaw);
                         const shop = String(row[col.shop] ?? '').trim();
+                        const route = col.route === undefined ? '' : String(row[col.route] ?? '').trim();
                         const ref = String(row[col.ref] ?? '').trim();
                         const creditRaw = String(row[col.credit] ?? '').trim();
                         const recoveryRaw = String(row[col.recovery] ?? '').trim();
@@ -6668,6 +6683,7 @@ body.night-theme .print-date-bar > div{color:#f4f6f8 !important;}
                             ref: ref,
                             credit: credit,
                             recovery: recovery,
+                            route: route,
                             editedBy: currentUser ? currentUser.username : 'Admin'
                         });
 
@@ -6702,6 +6718,7 @@ body.night-theme .print-date-bar > div{color:#f4f6f8 !important;}
                     if (!confirm('Import ' + imported.length + ' entries from CSV?')) return;
 
                     transactions.push(...imported);
+                    if (typeof window.rdApplyImportRoutes === 'function') window.rdApplyImportRoutes(imported);
                     saveTransactionsToCloud();
                     renderTransactions();
                     populateEntryBookersDropdown();
@@ -7938,6 +7955,7 @@ body.night-theme .print-date-bar > div{color:#f4f6f8 !important;}
                 ref: ref,
                 credit: credit,
                 recovery: recovery,
+                route: (document.getElementById('entryRoute') || {}).value || '',
                 editedBy: currentUser ? currentUser.username : 'Admin'
             };
 
@@ -8394,6 +8412,8 @@ body.night-theme .print-date-bar > div{color:#f4f6f8 !important;}
             document.getElementById('entryDate').value = t.date;
             document.getElementById('bookerName').value = t.booker;
             document.getElementById('shopName').value = t.shop;
+            if (typeof window.populateShopSuggestions === 'function') window.populateShopSuggestions();
+            if (document.getElementById('entryRoute')) document.getElementById('entryRoute').value = t.route || '';
             document.getElementById('refNo').value = t.ref || '';
             document.getElementById('creditVal').value = t.credit;
             document.getElementById('recoveryVal').value = t.recovery;
@@ -8662,7 +8682,8 @@ body.night-theme .print-date-bar > div{color:#f4f6f8 !important;}
           const ids={dashboard:'tabDashBtn',entry:'tabEntryBtn',ledger:'tabLedgerBtn',bookerLedger:'tabBookerBtn',users:'tabUsersBtn',backup:'tabBackupBtn',companyProfile:'tabCompanyProfileBtn',personalRecovery:'tabPersonalRecoveryBtn',dayReport:'tabDayReportBtn',routeDay:'tabRouteDayBtn'};
           const btn=document.getElementById(ids[tabId]);
           const role=String(currentUser?.role||'').toLowerCase();
-          if(['shops','users','backup','companyProfile','entry','dayReport','routeDay'].includes(tabId) && role!=='admin') { toggleAppDrawer(false); return; }
+          if(['shops','users','backup','companyProfile','entry','dayReport'].includes(tabId) && role!=='admin') { toggleAppDrawer(false); return; }
+          if(tabId==='routeDay' && !['admin','booker'].includes(role)) { toggleAppDrawer(false); return; }
           if(tabId==='shops') { const shopBtn=document.getElementById('tabShopsBtn'); if(shopBtn && getComputedStyle(shopBtn).display==='none'){toggleAppDrawer(false);return;} }
           if(tabId==='personalRecovery') {
             if(!currentUser || !['admin','booker'].includes(String(currentUser.role||'').toLowerCase())) {
@@ -9127,6 +9148,9 @@ body.night-theme .print-date-bar > div{color:#f4f6f8 !important;}
   function smk(shop, b){ return fk(normalizeShopKey(shop)) + '||' + fk(b); }
   function money(v){ return (Number(v) || 0).toLocaleString(); }
   function isAdmin(){ return currentUser && currentUser.role === 'admin'; }
+  function isBooker(){ return currentUser && String(currentUser.role || '').toLowerCase() === 'booker'; }
+  function myBooker(){ return String((currentUser && currentUser.bookerName) || '').trim().toUpperCase(); }
+  function canView(){ return isAdmin() || isBooker(); }
   function save(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   function allBookers(){
     var set = new Set();
@@ -9143,10 +9167,14 @@ body.night-theme .print-date-bar > div{color:#f4f6f8 !important;}
   }
   function routeList(){
     return Object.keys(routes).map(function(k){ var r = routes[k] || {}; return { id: k, name: r.name || '', booker: String(r.booker || '').toUpperCase(), days: Array.isArray(r.days) ? r.days.map(Number) : [] }; })
-      .filter(function(r){ return r.name; })
+      .filter(function(r){ return r.name && (!isBooker() || r.booker === myBooker()); })
       .sort(function(a, b){ return a.booker.localeCompare(b.booker) || a.name.localeCompare(b.name); });
   }
-  function rerender(){ if ($('routeDay') && $('routeDay').classList.contains('active')) { renderRouteSetup(); renderRouteDayReport(); } }
+  function rerender(){
+    var a = document.querySelector('.tab-content.active');
+    if (a && a.id === 'entry') entryRouteRefresh();
+    if (a && a.id === 'dashboard' && isBooker() && typeof renderDashboard === 'function') renderDashboard();
+    if ($('routeDay') && $('routeDay').classList.contains('active')) { renderRouteSetup(); renderRouteDayReport(); } }
   function bind(){
     if (bound || typeof db === 'undefined') return; bound = true;
     db.ref('pos_routes').on('value', function(s){ routes = s.val() || {}; save(RK, routes); rerender(); });
@@ -9246,7 +9274,7 @@ body.night-theme .print-date-bar > div{color:#f4f6f8 !important;}
     sel.value = String(new Date().getDay());
   }
   window.renderRouteDayReport = function(){
-    var box = $('routeDayReport'); if (!box || !isAdmin()) return;
+    var box = $('routeDayReport'); if (!box || !canView()) return;
     setupControls();
     var day = $('rdDay').value, routeSel = $('rdRoute').value, asOf = $('rdDate').value, mode = $('rdFilter').value, blank = $('rdBlank').checked;
     var all = routeList();
@@ -9309,9 +9337,82 @@ body.night-theme .print-date-bar > div{color:#f4f6f8 !important;}
     }
     box.innerHTML = html + noRoute;
   };
+  /* ---------- Entry form: Booker -> Route -> Shop ---------- */
+  function entryRouteRefresh(){
+    var sel = $('entryRoute'); if (!sel) return;
+    bind();
+    var b = String(($('bookerName') || {}).value || '').trim().toUpperCase(), prev = sel.value;
+    var rl = routeList().filter(function(r){ return r.booker === b; });
+    sel.innerHTML = '<option value="">-- Sab dukanein --</option>' + rl.map(function(r){ return '<option value="' + esc(r.name) + '">' + esc(r.name) + '</option>'; }).join('');
+    if (prev && rl.some(function(r){ return r.name === prev; })) sel.value = prev;
+    var g = $('entryRouteGroup'); if (g) g.style.display = (b && !rl.length) ? 'none' : '';
+    var list = $('shopSuggestionsList');
+    if (list && sel.value) {
+      var seen = {}, shops = [];
+      (Array.isArray(transactions) ? transactions : []).forEach(function(t){
+        if (!t || !t.shop) return;
+        if (String(t.booker || '').trim().toUpperCase() !== b) return;
+        if (shopMap[smk(t.shop, b)] !== sel.value) return;
+        var k = fk(normalizeShopKey(t.shop)); if (!seen[k]) { seen[k] = 1; shops.push(String(t.shop).trim()); }
+      });
+      list.innerHTML = shops.sort().map(function(x){ return '<option value="' + esc(x) + '">'; }).join('');
+    }
+  }
+  var _ps = window.populateShopSuggestions;
+  window.populateShopSuggestions = function(){ if (typeof _ps === 'function') _ps.apply(this, arguments); entryRouteRefresh(); };
+  (function(){
+    var rsel = $('entryRoute'); if (rsel) rsel.addEventListener('change', function(){ if (typeof _ps === 'function') _ps(); entryRouteRefresh(); });
+    var shop = $('shopName');
+    if (shop) shop.addEventListener('input', function(){
+      var b = String(($('bookerName') || {}).value || '').trim().toUpperCase(), r = shopMap[smk(shop.value.trim(), b)];
+      var sel = $('entryRoute');
+      if (sel && r && Array.prototype.some.call(sel.options, function(o){ return o.value === r; })) sel.value = r;
+    });
+  })();
+  /* Import: CSV ki route column se route banao aur (jin dukanon ka route nahi) unko route do. */
+  window.rdApplyImportRoutes = function(list){
+    if (!isAdmin() || typeof db === 'undefined') return;
+    var newR = {}, newS = {}, n = 0;
+    (list || []).forEach(function(t){
+      var r = String(t.route || '').trim(), b = String(t.booker || '').trim().toUpperCase(), sh = String(t.shop || '').trim();
+      if (!r || !b || !sh) return;
+      var id = rid(b, r);
+      if (!routes[id] && !newR[id]) newR[id] = { name: r, booker: b, days: [] };
+      var k = smk(sh, b);
+      if (!shopMap[k] && !newS[k]) { newS[k] = r; n++; }
+    });
+    var ids = Object.keys(newR), ks = Object.keys(newS);
+    ids.forEach(function(id){ routes[id] = newR[id]; db.ref('pos_routes/' + id).set(newR[id]); });
+    ks.forEach(function(k){ shopMap[k] = newS[k]; });
+    if (ks.length) db.ref('pos_shop_routes').update(newS);
+    save(RK, routes); save(SK, shopMap);
+    if (ids.length) setTimeout(function(){ alert('Import se ' + ids.length + ' naye route ban gaye (' + ids.map(function(i){ return newR[i].name; }).join(', ') + '). In ke din Route tab me tick karein.'); }, 300);
+  };
   window.renderRouteDay = function(){
-    if (!isAdmin()) return;
-    bind(); setupControls(); renderRouteSetup(); renderRouteDayReport();
+    if (!canView()) return;
+    bind(); setupControls();
+    var sw = $('rdSetupWrap'); if (sw) { sw.style.display = isBooker() ? 'none' : ''; }
+    if (isAdmin()) renderRouteSetup();
+    renderRouteDayReport();
+  };
+  window.rdBookerDashFilter = function(tx){
+    bind();
+    var me = myBooker(), mine = routeList().filter(function(r){ return r.booker === me; });
+    var dn = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'], today = new Date().getDay();
+    var note = '', out = tx;
+    if (!mine.length) {
+      note = 'Aap ke routes abhi set nahi hue — poora data dikh raha hai.';
+    } else {
+      var names = {}, list = [];
+      mine.filter(function(r){ return r.days.indexOf(today) >= 0; }).forEach(function(r){ names[r.name] = 1; list.push(r.name); });
+      out = tx.filter(function(t){ return t && t.shop && names[shopMap[smk(t.shop, me)]]; });
+      note = list.length ? ('📅 ' + dn[today] + ' — Route: ' + list.join(', ')) : ('📅 ' + dn[today] + ' — aaj koi route nahi hai.');
+    }
+    var tb = $('dashBookerTable'), host = tb && tb.closest('.table-responsive') || (tb && tb.parentElement);
+    var el = $('rdDashNote');
+    if (!el && host && host.parentNode) { el = document.createElement('div'); el.id = 'rdDashNote'; el.style.cssText = 'margin:8px 0;padding:9px 12px;border-radius:8px;background:#fff3cd;border:1px solid #f0c36d;font-weight:bold;font-size:14px;'; host.parentNode.insertBefore(el, host); }
+    if (el) el.textContent = note;
+    return out;
   };
 })();
 </script>
