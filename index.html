@@ -2796,6 +2796,23 @@ html.zoom-btn-dragging, html.zoom-btn-dragging body{ overscroll-behavior:none !i
                         <span id="rdAStatus" style="font-size:13px;"></span>
                     </div>
                 </div>
+                <div class="backup-box" style="display:block;border-color:#d1121d;background:var(--card-bg);margin-top:12px;">
+                    <h3>➕ 3) Naya Booker / Naya Dukan Add Karein</h3>
+                    <p style="font-size:12px;color:#666;margin:0 0 8px;">Entry ke baghair bhi booker aur dukan list me add ho jati hai. Dukan ke saath route bhi chun sakte hain.</p>
+                    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px;">
+                        <input type="text" id="rdMBookerName" placeholder="Naye Booker ka naam" style="width:200px;">
+                        <button type="button" class="btn-add" style="grid-column:auto;padding:9px 16px;" onclick="rdAddBooker()">➕ Booker Add</button>
+                        <span id="rdMBStatus" style="font-size:13px;"></span>
+                    </div>
+                    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+                        <select id="rdMShopBooker" onchange="rdMasterRender()" style="width:auto;padding:8px;"></select>
+                        <select id="rdMShopRoute" style="width:auto;padding:8px;"></select>
+                        <input type="text" id="rdMShopName" placeholder="Naye Dukan ka naam" style="width:210px;">
+                        <button type="button" class="btn-add" style="grid-column:auto;padding:9px 16px;" onclick="rdAddShop()">➕ Dukan Add</button>
+                        <span id="rdMSStatus" style="font-size:13px;"></span>
+                    </div>
+                    <div style="overflow:auto;margin-top:10px;max-height:240px;"><table class="rd-sched-table" id="rdMasterTable"><thead><tr><th class="text-left">Naam</th><th class="text-left">Booker</th><th>Route</th><th class="no-print">Action</th></tr></thead><tbody></tbody></table></div>
+                </div>
             </div>
             <div class="filter-box no-print" style="margin-bottom:12px;">
                 <div style="display:flex;align-items:center;gap:5px;">
@@ -3438,6 +3455,14 @@ html.zoom-btn-dragging, html.zoom-btn-dragging body{ overscroll-behavior:none !i
                 <div>
                     <input type="file" id="restoreFileInput" accept=".json" style="display:none;" onchange="restoreBackup(event)">
                     <button class="btn-restore" onclick="document.getElementById('restoreFileInput').click()">Restore Backup 📥</button>
+                </div>
+            </div>
+            <div class="backup-box" style="border-color:#b00020; background: rgba(255,240,240,0.80); display:block;">
+                <strong style="color:#b00020;">3. 🗑️ Clear All Data (Khatarnak)</strong>
+                <p style="margin:3px 0 10px 0; font-size:12px; color:#555;">Clear karne se pehle backup file khud download hoti hai. Users (login), branding aur Firebase config kabhi delete nahi hote. Internet zaruri hai.</p>
+                <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                    <button type="button" class="btn-delete" style="padding:10px 14px;" onclick="clearAllSystemData('entries')">🗑️ Sirf Entries Clear (Ledger)</button>
+                    <button type="button" class="btn-delete" style="padding:10px 14px;background:#7a0014;" onclick="clearAllSystemData('all')">☠️ Sab Kuch Clear (Entries + Routes + Dukan + Booker list)</button>
                 </div>
             </div>
         </div>
@@ -5497,6 +5522,7 @@ body.night-theme .print-date-bar > div{color:#f4f6f8 !important;}
                 if (role === 'booker' && username && username !== 'ADMIN') bookersSet.add(username);
             });
 
+            if (typeof window.rdMasterBookers === 'function') window.rdMasterBookers().forEach(b => bookersSet.add(b));
             const bookersList = Array.from(bookersSet).sort((a, b) => a.localeCompare(b));
 
             function fillSelect(elem, defaultOpt) {
@@ -6435,6 +6461,7 @@ body.night-theme .print-date-bar > div{color:#f4f6f8 !important;}
                 // Staff, Office or other usernames as valid Booker names.
                 if (role === 'booker' && b && b !== 'ALL' && b !== 'UNDEFINED' && b !== 'UNKNOWN') set.add(b);
             });
+            if (typeof window.rdMasterBookers === 'function') window.rdMasterBookers().forEach(b => set.add(b));
             return Array.from(set).filter(Boolean).sort((a,b) => a.localeCompare(b));
         }
 
@@ -9138,9 +9165,9 @@ body.night-theme .print-date-bar > div{color:#f4f6f8 !important;}
 <script id="route-day-report-js">
 (function(){
   var DAYS = [ {n:1,en:'Monday',s:'Mon'}, {n:2,en:'Tuesday',s:'Tue'}, {n:3,en:'Wednesday',s:'Wed'}, {n:4,en:'Thursday',s:'Thu'}, {n:5,en:'Friday',s:'Fri'}, {n:6,en:'Saturday',s:'Sat'}, {n:0,en:'Sunday',s:'Sun'} ];
-  var RK = 'alqadir_routes_v1', SK = 'alqadir_shoproutes_v1';
+  var RK = 'alqadir_routes_v1', SK = 'alqadir_shoproutes_v1', BK = 'alqadir_mbookers_v1', MK = 'alqadir_mshops_v1';
   function load(k){ try { return JSON.parse(localStorage.getItem(k) || '{}') || {}; } catch (e) { return {}; } }
-  var routes = load(RK), shopMap = load(SK), bound = false, aList = [];
+  var routes = load(RK), shopMap = load(SK), mBookers = load(BK), mShops = load(MK), bound = false, aList = [];
   function $(id){ return document.getElementById(id); }
   function esc(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
   function fk(s){ return String(s == null ? '' : s).trim().toUpperCase().replace(/[.#$\[\]\/]/g, '_'); }
@@ -9163,8 +9190,12 @@ body.night-theme .print-date-bar > div{color:#f4f6f8 !important;}
       var bn = String(u.bookerName || '').trim().toUpperCase(), un = String(u.username || '').trim().toUpperCase();
       if (bn && bn !== 'ALL') set.add(bn); else if (un && un !== 'ADMIN') set.add(un);
     });
+    masterBookerNames().forEach(function(b){ set.add(b); });
     return Array.from(set).sort(function(a, b){ return a.localeCompare(b); });
   }
+  function masterBookerNames(){ return Object.keys(mBookers || {}).map(function(k){ return String((mBookers[k] || {}).name || '').trim().toUpperCase(); }).filter(Boolean); }
+  window.rdMasterBookers = masterBookerNames;
+  function masterShopsOf(b){ return Object.keys(mShops || {}).map(function(k){ return mShops[k] || {}; }).filter(function(m){ return m.name && String(m.booker || '').toUpperCase() === b; }); }
   function routeList(){
     return Object.keys(routes).map(function(k){ var r = routes[k] || {}; return { id: k, name: r.name || '', booker: String(r.booker || '').toUpperCase(), days: Array.isArray(r.days) ? r.days.map(Number) : [] }; })
       .filter(function(r){ return r.name && (!isBooker() || r.booker === myBooker()); })
@@ -9179,6 +9210,8 @@ body.night-theme .print-date-bar > div{color:#f4f6f8 !important;}
     if (bound || typeof db === 'undefined') return; bound = true;
     db.ref('pos_routes').on('value', function(s){ routes = s.val() || {}; save(RK, routes); rerender(); });
     db.ref('pos_shop_routes').on('value', function(s){ shopMap = s.val() || {}; save(SK, shopMap); rerender(); });
+    db.ref('pos_bookers_master').on('value', function(s){ mBookers = s.val() || {}; save(BK, mBookers); if (typeof populateEntryBookersDropdown === 'function') populateEntryBookersDropdown(); rerender(); });
+    db.ref('pos_shops_master').on('value', function(s){ mShops = s.val() || {}; save(MK, mShops); rerender(); });
   }
   /* ---------- 1) Route banao (naam + booker + din) ---------- */
   function renderRouteSetup(){
@@ -9198,7 +9231,7 @@ body.night-theme .print-date-bar > div{color:#f4f6f8 !important;}
       t.querySelectorAll('[data-edit]').forEach(function(b){ b.onclick = function(){ editRoute(b.getAttribute('data-edit')); }; });
       t.querySelectorAll('[data-del]').forEach(function(b){ b.onclick = function(){ delRoute(b.getAttribute('data-del')); }; });
     }
-    renderAssign();
+    renderAssign(); renderMaster();
   }
   function editRoute(id){
     var r = routes[id]; if (!r) return;
@@ -9231,6 +9264,7 @@ body.night-theme .print-date-bar > div{color:#f4f6f8 !important;}
       var tb = String(t.booker || t.orderBooker || t.bookerName || '').trim().toUpperCase(); if (tb !== b) return;
       var k = fk(normalizeShopKey(t.shop)); if (!m[k]) m[k] = String(t.shop).trim();
     });
+    masterShopsOf(b).forEach(function(x){ var k = fk(normalizeShopKey(x.name)); if (!m[k]) m[k] = String(x.name).trim(); });
     return Object.keys(m).map(function(k){ return m[k]; }).sort(function(a, c){ return a.localeCompare(c); });
   }
   function routeOptions(b, cur){
@@ -9295,6 +9329,11 @@ body.night-theme .print-date-bar > div{color:#f4f6f8 !important;}
       var k = smk(t.shop, b), r = shopsBy[k] || (shopsBy[k] = { name: String(t.shop).trim(), booker: b, credit: 0, recovery: 0 });
       r.credit += parseFloat(t.credit) || 0; r.recovery += parseFloat(t.recovery) || 0;
     });
+    Object.keys(mShops || {}).forEach(function(k){
+      var m = mShops[k] || {}; if (!m.name) return;
+      var mb = String(m.booker || '').toUpperCase(); if (isBooker() && mb !== myBooker()) return;
+      var key = smk(m.name, mb); if (!shopsBy[key]) shopsBy[key] = { name: String(m.name).trim(), booker: mb, credit: 0, recovery: 0 };
+    });
     var routeKeys = {}; all.forEach(function(r){ routeKeys[rid(r.booker, r.name)] = 1; });
     function shopsFor(r){
       return Object.keys(shopsBy).filter(function(k){ var s = shopsBy[k]; return s.booker === r.booker && shopMap[k] === r.name; })
@@ -9347,13 +9386,19 @@ body.night-theme .print-date-bar > div{color:#f4f6f8 !important;}
     if (prev && rl.some(function(r){ return r.name === prev; })) sel.value = prev;
     var g = $('entryRouteGroup'); if (g) g.style.display = (b && !rl.length) ? 'none' : '';
     var list = $('shopSuggestionsList');
-    if (list && sel.value) {
+    if (list && b) {
       var seen = {}, shops = [];
       (Array.isArray(transactions) ? transactions : []).forEach(function(t){
         if (!t || !t.shop) return;
         if (String(t.booker || '').trim().toUpperCase() !== b) return;
-        if (shopMap[smk(t.shop, b)] !== sel.value) return;
-        var k = fk(normalizeShopKey(t.shop)); if (!seen[k]) { seen[k] = 1; shops.push(String(t.shop).trim()); }
+        var k = fk(normalizeShopKey(t.shop)); if (seen[k]) return;
+        if (sel.value && shopMap[smk(t.shop, b)] !== sel.value) return;
+        seen[k] = 1; shops.push(String(t.shop).trim());
+      });
+      masterShopsOf(b).forEach(function(x){
+        var k = fk(normalizeShopKey(x.name)); if (seen[k]) return;
+        if (sel.value && shopMap[smk(x.name, b)] !== sel.value) return;
+        seen[k] = 1; shops.push(String(x.name).trim());
       });
       list.innerHTML = shops.sort().map(function(x){ return '<option value="' + esc(x) + '">'; }).join('');
     }
@@ -9387,6 +9432,77 @@ body.night-theme .print-date-bar > div{color:#f4f6f8 !important;}
     if (ks.length) db.ref('pos_shop_routes').update(newS);
     save(RK, routes); save(SK, shopMap);
     if (ids.length) setTimeout(function(){ alert('Import se ' + ids.length + ' naye route ban gaye (' + ids.map(function(i){ return newR[i].name; }).join(', ') + '). In ke din Route tab me tick karein.'); }, 300);
+  };
+  /* ---------- Naya Booker / Dukan add ---------- */
+  function renderMaster(){
+    var sel = $('rdMShopBooker'); if (!sel) return;
+    var bs = allBookers(), prev = sel.value;
+    sel.innerHTML = bs.map(function(b){ return '<option value="' + esc(b) + '">' + esc(b) + '</option>'; }).join('') || '<option value="">(pehle booker add karein)</option>';
+    if (prev && bs.indexOf(prev) >= 0) sel.value = prev;
+    var b = sel.value;
+    $('rdMShopRoute').innerHTML = routeOptions(b, '').replace('-- route nahi --', '-- route (optional) --');
+    var rows = [];
+    masterBookerNames().sort().forEach(function(n){
+      rows.push('<tr><td class="text-left"><strong>' + esc(n) + '</strong></td><td class="text-left"><i>Booker</i></td><td>-</td><td class="no-print"><button type="button" class="btn-delete" data-mdb="' + esc(fk(n)) + '">🗑️</button></td></tr>');
+    });
+    Object.keys(mShops || {}).map(function(k){ return { k: k, m: mShops[k] || {} }; }).filter(function(x){ return x.m.name; })
+      .sort(function(a, c){ return String(a.m.booker).localeCompare(String(c.m.booker)) || String(a.m.name).localeCompare(String(c.m.name)); })
+      .forEach(function(x){
+        rows.push('<tr><td class="text-left">' + esc(x.m.name) + '</td><td class="text-left">' + esc(x.m.booker) + '</td><td>' + esc(shopMap[x.k] || '-') + '</td><td class="no-print"><button type="button" class="btn-delete" data-mds="' + esc(x.k) + '">🗑️</button></td></tr>');
+      });
+    var t = $('rdMasterTable');
+    t.tBodies[0].innerHTML = rows.length ? rows.join('') : '<tr><td colspan="4">Abhi koi naya booker/dukan add nahi kiya.</td></tr>';
+    t.querySelectorAll('[data-mdb]').forEach(function(x){ x.onclick = function(){ var k = x.getAttribute('data-mdb'); if (!confirm('Ye booker list se hata dein? (Entries delete nahi hongi)')) return; delete mBookers[k]; save(BK, mBookers); db.ref('pos_bookers_master/' + k).remove(); if (typeof populateEntryBookersDropdown === 'function') populateEntryBookersDropdown(); renderRouteSetup(); }; });
+    t.querySelectorAll('[data-mds]').forEach(function(x){ x.onclick = function(){ var k = x.getAttribute('data-mds'); if (!confirm('Ye dukan list se hata dein? (Entries delete nahi hongi)')) return; delete mShops[k]; save(MK, mShops); db.ref('pos_shops_master/' + k).remove(); renderRouteSetup(); }; });
+  }
+  window.rdMasterRender = renderMaster;
+  window.rdAddBooker = function(){
+    if (!isAdmin()) return;
+    var n = $('rdMBookerName').value.trim().replace(/\s+/g, ' ').toUpperCase(), st = $('rdMBStatus');
+    if (!n) { st.style.color = '#b00020'; st.textContent = 'Booker ka naam likhein.'; return; }
+    if (allBookers().indexOf(n) >= 0) { st.style.color = '#b00020'; st.textContent = 'Ye booker pehle se maujood hai.'; return; }
+    var k = fk(n); mBookers[k] = { name: n }; save(BK, mBookers);
+    db.ref('pos_bookers_master/' + k).set({ name: n });
+    $('rdMBookerName').value = ''; st.style.color = '#1a7f37'; st.textContent = '✅ Booker add ho gaya.';
+    if (typeof populateEntryBookersDropdown === 'function') populateEntryBookersDropdown();
+    renderRouteSetup();
+  };
+  window.rdAddShop = function(){
+    if (!isAdmin()) return;
+    var b = $('rdMShopBooker').value, r = $('rdMShopRoute').value, n = $('rdMShopName').value.trim().replace(/\s+/g, ' '), st = $('rdMSStatus');
+    if (!b) { st.style.color = '#b00020'; st.textContent = 'Pehle booker chunein.'; return; }
+    if (!n) { st.style.color = '#b00020'; st.textContent = 'Dukan ka naam likhein.'; return; }
+    var k = smk(n, b);
+    if (mShops[k] || shopsOf(b).some(function(x){ return fk(normalizeShopKey(x)) === fk(normalizeShopKey(n)); })) { st.style.color = '#b00020'; st.textContent = 'Ye dukan is booker me pehle se hai.'; return; }
+    mShops[k] = { name: n, booker: b }; save(MK, mShops);
+    db.ref('pos_shops_master/' + k).set({ name: n, booker: b });
+    if (r) { shopMap[k] = r; save(SK, shopMap); db.ref('pos_shop_routes/' + k).set(r); }
+    $('rdMShopName').value = ''; st.style.color = '#1a7f37'; st.textContent = '✅ Dukan add ho gayi.';
+    renderRouteSetup(); renderRouteDayReport();
+  };
+  /* ---------- Clear All Data ---------- */
+  window.clearAllSystemData = function(mode){
+    if (!isAdmin()) return;
+    if (typeof db === 'undefined' || navigator.onLine === false || (typeof firebaseIsConnected !== 'undefined' && !firebaseIsConnected)) { alert('Clear karne ke liye internet / Firebase connection zaruri hai.'); return; }
+    var all = mode === 'all';
+    if (!confirm((all ? '☠️ SAB KUCH CLEAR: tamam entries, routes, dukan-routes aur naye booker/dukan ki list delete hogi.' : '🗑️ Tamam ledger entries delete hongi.') + '\n\nUsers (login) aur branding delete nahi honge.\n\nPehle backup file download hogi. Aage barhein?')) return;
+    try { if (typeof downloadBackup === 'function') downloadBackup(); } catch (e) {}
+    setTimeout(function(){
+      var t = prompt('Tasdeeq ke liye bade huroof me DELETE likhein:');
+      if (t !== 'DELETE') { alert('Cancel kar diya. Kuch delete nahi hua.'); return; }
+      var ops = [db.ref('pos_transactions').set(null)];
+      if (all) ['pos_routes', 'pos_shop_routes', 'pos_bookers_master', 'pos_shops_master'].forEach(function(n){ ops.push(db.ref(n).set(null)); });
+      Promise.all(ops).then(function(){
+        transactions = [];
+        safeLocalSet(LOCAL_TX_KEY, []); safeLocalSet(LOCAL_TX_BASELINE_KEY, []);
+        try { localStorage.removeItem(LOCAL_TX_PENDING_KEY); } catch (e) {}
+        if (all) { routes = {}; shopMap = {}; mBookers = {}; mShops = {}; save(RK, routes); save(SK, shopMap); save(BK, mBookers); save(MK, mShops); }
+        try { setTxSyncStatus('synced'); } catch (e) {}
+        try { populateEntryBookersDropdown(); } catch (e) {}
+        try { refreshCurrentTab(); } catch (e) {}
+        alert('✅ Data clear ho gaya.' + (all ? '' : ' (Routes aur dukan-routes bache hain.)') + '\nDusre phones par app band karke dobara kholein.');
+      }).catch(function(){ alert('⚠️ Clear nahi ho saka (internet / Firebase Rules check karein). Kuch bhi delete nahi hua.'); });
+    }, 300);
   };
   window.renderRouteDay = function(){
     if (!canView()) return;
