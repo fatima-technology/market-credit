@@ -2665,7 +2665,6 @@ html.zoom-btn-dragging, html.zoom-btn-dragging body{ overscroll-behavior:none !i
           <button type="button" class="booker-tab" onclick="drawerGo('bookerLedger')">♙ <span>Booker Detail</span><b>›</b></button>
           <button type="button" class="ledger-tab" onclick="drawerGo('ledger')">▤ <span>Shop Ledger</span><b>›</b></button>
           <button type="button" class="admin-only" onclick="drawerGo('entry')">📝 <span>Daily Entry</span><b>›</b></button>
-          <button type="button" class="admin-only" onclick="drawerGo('dayReport')">📋 <span>Day Report</span><b>›</b></button>
           <button type="button" class="admin-only" onclick="drawerGo('routeDay')">📅 <span>Route Day Report</span><b>›</b></button>
           <button type="button" class="install-app-menu" onclick="toggleAppDrawer(false); installAppNow();">📲 <span>Install App</span><b>›</b></button>
           <button type="button" class="shops-tab admin-only" onclick="drawerGo('shops')">🏪 <span>My Shops</span><b>›</b></button>
@@ -2683,7 +2682,6 @@ html.zoom-btn-dragging, html.zoom-btn-dragging body{ overscroll-behavior:none !i
         <div class="tabs no-print">
             <button class="tab-btn active dashboard-tab-btn" id="tabDashBtn" onclick="openTab('dashboard', this)">📊 Dashboard</button>
             <button class="tab-btn admin-only data-entry-tab" id="tabEntryBtn" onclick="openTab('entry', this)">📝 Daily Entry</button>
-            <button class="tab-btn admin-only" id="tabDayReportBtn" onclick="openTab('dayReport', this)">📋 Day Report</button>
             <button class="tab-btn admin-only" id="tabRouteDayBtn" onclick="openTab('routeDay', this)">📅 Route Day Report</button>
             <button class="tab-btn ledger-tab" id="tabLedgerBtn" onclick="openTab('ledger', this)">🔍 Shop Ledger</button>
             <button class="tab-btn booker-tab" id="tabBookerBtn" onclick="openTab('bookerLedger', this)">👔 Booker Detail</button>
@@ -2908,7 +2906,7 @@ html.zoom-btn-dragging, html.zoom-btn-dragging body{ overscroll-behavior:none !i
                 <input type="hidden" id="editIndex" value="-1">
                 <div class="form-group">
                     <label>Date <span class="required-star">*</span>:</label>
-                    <input type="text" id="entryDate" placeholder="01-02-2026" required onchange="performDailyCrossTelly()">
+                    <input type="text" id="entryDate" placeholder="01-02-2026" required>
                 </div>
                 <div class="form-group">
                     <label>Order Booker <span class="required-star">*</span>:</label>
@@ -2942,35 +2940,8 @@ html.zoom-btn-dragging, html.zoom-btn-dragging body{ overscroll-behavior:none !i
             </form>
 
             <details class="daily-tools-drawer no-print" style="margin:12px 0 18px;border:1px solid #7b61a8;border-radius:9px;background:rgba(255,255,255,.82);padding:10px;">
-                <summary style="cursor:pointer;font-weight:800;color:#56318b;padding:5px;">🧰 Tools <span style="font-size:11px;font-weight:400;color:#666;">— Cross Tally, Ledger Upload & Bulk Upload</span></summary>
+                <summary style="cursor:pointer;font-weight:800;color:#56318b;padding:5px;">🧰 Tools <span style="font-size:11px;font-weight:400;color:#666;">— Bulk Upload</span></summary>
                 <div style="padding-top:12px;">
-            <div class="backup-box no-print" style="border-color:#e41e2d; background: rgba(255,245,245,0.70); margin-bottom:20px; flex-direction:column; align-items:stretch;">
-                <div style="flex:1;">
-                    <strong style="color:#e41e2d; font-size:15px;">⚖️ Cross Telly & Daily Reconciliation Audit Tool</strong>
-                    <p style="margin:3px 0 0 0; font-size:12px; color:#555;">روزانہ انٹری شروع کرنے سے پہلے اس دن کا کل Credit اور Recovery ہدف درج کریں۔ نیچے سے لائیو ٹیلینگ اور فرق (Difference) چیک کریں!</p>
-                </div>
-                <div style="display:flex; gap:12px; margin-top:10px; align-items:flex-end; flex-wrap:wrap; background: rgba(255,255,255,0.75); padding:10px; border-radius:6px; border: 1px solid #ffcdd2; backdrop-filter: blur(6px);">
-                    <div style="display:flex; flex-direction:column; gap:3px;">
-                        <label style="font-size:11px; font-weight:bold; color:#d1121d;">Expected Total Credit (ادھار):</label>
-                        <input type="number" id="targetDateCredit" placeholder="0" style="width:140px; padding:6px; font-weight:bold;" oninput="performDailyCrossTelly()">
-                    </div>
-                    <div style="display:flex; flex-direction:column; gap:3px;">
-                        <label style="font-size:11px; font-weight:bold; color:#28a745;">Expected Total Recovery (وصولی):</label>
-                        <input type="number" id="targetDateRecovery" placeholder="0" style="width:140px; padding:6px; font-weight:bold;" oninput="performDailyCrossTelly()">
-                    </div>
-                    <div style="display:flex; flex-direction:column; gap:3px;">
-                        <label style="font-size:11px; font-weight:bold; color:#007bff;">Search Misplaced Amount:</label>
-                        <input type="number" id="crossTellyAmount" placeholder="Amount e.g. 5000" style="width:150px; padding:6px;">
-                    </div>
-                    <button class="btn-excel" style="background:#e41e2d; padding:7px 12px; font-size:12px; height:35px;" onclick="searchCrossTelly()">🔍 Find Amount</button>
-                    <button class="btn-excel" style="background:#17a2b8; padding:7px 12px; font-size:12px; height:35px;" onclick="autoAuditMismatches()">⚡ Scan Mismatches</button>
-                </div>
-                <div id="dailyTellySummaryBox" style="margin-top:10px; font-size:13px; font-weight:bold; padding:10px; background: rgba(255,255,255,0.78); border-radius:6px; border-left: 4px solid #6c757d; color:#111;">
-                    حسبِ تاریخ کراس ٹیلینگ: تاریخ منتخب کریں یا متوقع ہدف اوپر درج کریں۔
-                </div>
-                <div id="crossTellyResults" style="width:100%; margin-top:10px; display:none; background:white; padding:10px; border-radius:6px; border: 1px solid #ffcdd2; color:#111;"></div>
-            </div>
-
             <div class="summary-card" id="entryDailySummaryCard" style="margin-top:15px; margin-bottom:15px;">
                 <div class="card" style="border-left-color:#e41e2d;">
                     <h3>Selected Entry Date Summary</h3>
@@ -2988,20 +2959,6 @@ html.zoom-btn-dragging, html.zoom-btn-dragging body{ overscroll-behavior:none !i
                     <h3>Day Net Balance</h3>
                     <p id="entrySummaryNetBalance">Rs. 0</p>
                 </div>
-            </div>
-
-            <div class="backup-box no-print" style="border-color:#7b1fa2; background: rgba(250,245,255,0.82); margin-bottom:20px; flex-direction:column; align-items:stretch;">
-                <div>
-                    <strong style="color:#7b1fa2; font-size:15px;">📷📄 Shop Ledger Upload — Photo / PDF → Date-wise Daily Entry</strong>
-                    <p style="margin:3px 0 0 0; font-size:12px; color:#555;">Shop ledger ki photo ya PDF select karein. System text/readable rows nikaal kar date, shop, credit aur recovery identify karega. <b>Import se pehle preview/verification zaroor hogi.</b></p>
-                </div>
-                <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:8px;">
-                    <input type="file" id="ledgerUploadInput" accept=".pdf,image/*" style="display:none;" onchange="processLedgerUpload(event)">
-                    <button type="button" class="btn-excel" style="background:#7b1fa2; padding:10px 18px; font-size:14px;" onclick="document.getElementById('ledgerUploadInput').click()">📁 Select Ledger Photo / PDF</button>
-                    <button type="button" class="btn-delete" style="padding:10px 14px; font-size:13px;" onclick="clearLedgerUploadPreview()">Clear Preview</button>
-                </div>
-                <div id="ledgerUploadStatus" style="display:none; margin-top:10px; padding:9px; border-radius:6px; background:#fff; border:1px solid #ddd; font-size:12px;"></div>
-                <div id="ledgerUploadPreview" style="display:none; margin-top:10px; background:#fff; padding:10px; border-radius:6px; border:1px solid #ddd; color:#111; overflow:auto;"></div>
             </div>
 
             <div class="backup-box no-print" style="border-color:#1D6F42; background: rgba(240,255,244,0.70); margin-bottom:20px;">
@@ -3043,7 +3000,6 @@ html.zoom-btn-dragging, html.zoom-btn-dragging body{ overscroll-behavior:none !i
                             <option value="old">Old Entry First (Chronological)</option>
                         </select>
                     </div>
-                    <button class="btn-excel" style="background:#7b1fa2; padding:7px 12px; font-size:13px;" onclick="openDayReportFromEntry()">📋 Day Report</button>
                     <button class="btn-add" style="grid-column:auto; background:#6c757d; padding:7px 12px; font-size:13px;" onclick="window.print()">Print Report 🖨️</button>
                     <button class="btn-excel" style="background:#007bff; padding:7px 12px; font-size:13px;" onclick="downloadCurrentTablePDF('transMainTable','Daily_Transactions')">PDF Download 📄</button>
                     <button class="btn-delete" onclick="deleteSelectedEntries()" style="padding:7px 12px; font-weight:bold;">Delete Selected Entries 🗑️</button>
@@ -3080,86 +3036,6 @@ html.zoom-btn-dragging, html.zoom-btn-dragging body{ overscroll-behavior:none !i
                     </thead>
                     <tbody id="transactionTable"></tbody>
                 </table>
-            </div>
-        </div>
-
-        <!-- DAY CREDIT REPORT TAB: sirf woh shops jin ka purana balance clear nahi hua aur naya credit bhi diya gaya -->
-        <div id="dayReport" class="tab-content admin-only">
-            <div class="filter-box no-print">
-                <div style="display:flex; align-items:center; gap:5px;">
-                    <label style="font-size:12px; font-weight:bold;">📅 Date:</label>
-                    <input type="date" id="dayReportDate" onchange="renderDayReport()" style="width:auto;">
-                </div>
-                <details class="dr-booker-pick" id="drBookerPick">
-                    <summary>👔 Bookers: <b id="drBookerSummary">All</b> ▾</summary>
-                    <div class="dr-booker-panel">
-                        <div class="dr-booker-actions">
-                            <button type="button" onclick="drSetAllBookers(true)">✔ All</button>
-                            <button type="button" onclick="drSetAllBookers(false)">✖ None</button>
-                        </div>
-                        <div id="drBookerList"></div>
-                    </div>
-                </details>
-                <button class="btn-excel" onclick="exportTableToExcel('dayReportTable', 'Day_Credit_Report')">Excel 📊</button>
-                <button class="btn-excel" style="background:#007bff; padding:9px 15px; font-size:13px;" onclick="downloadCurrentTablePDF('dayReportMainTable','Day_Credit_Report')">PDF Download 📄</button>
-                <button class="btn-add" style="grid-column:auto; background:#6c757d; padding:9px 15px; font-size:13px;" onclick="window.print()">Print Report 🖨️</button>
-            </div>
-
-            <div id="dayReportNote" class="dr-note"></div>
-
-            <div class="summary-card">
-                <div class="card" style="border-left-color:#6c757d;"><h3>Total Entries</h3><p id="drEntries">0</p></div>
-                <div class="card" style="border-left-color:#ffc107;"><h3>Shops (Old Not Cleared)</h3><p id="drShops">0</p></div>
-                <div class="card" style="border-left-color:#d1121d;"><h3>Old Balance Pending</h3><p id="drPending">Rs. 0</p></div>
-                <div class="card" style="border-left-color:#17a2b8;"><h3>New Credit Given</h3><p id="drCredit">Rs. 0</p></div>
-            </div>
-
-            <div class="table-responsive">
-                <table id="dayReportMainTable">
-                    <thead>
-                        <tr>
-                            <th style="width:45px;">S.No</th>
-                            <th class="text-left">Booker</th>
-                            <th class="text-left">Shop Name</th>
-                            <th class="text-right">Old Balance</th>
-                            <th class="text-right">Recovery</th>
-                            <th class="text-right">New Credit</th>
-                            <th class="text-right">Total Balance</th>
-                        </tr>
-                    </thead>
-                    <tbody id="dayReportTable"></tbody>
-                    <tfoot id="dayReportFoot"></tfoot>
-                </table>
-            </div>
-
-            <div class="dr-replies no-print" id="drRepliesBox">
-                <h3 style="font-size:15px;margin:18px 0 8px;">👁 Booker Caution (kis ne dekha) — <span id="drRepliesDate"></span></h3>
-                <div id="drRepliesStatus" class="dr-note" style="border-left-color:#ffc107;"></div>
-                <div class="table-responsive">
-                    <table id="drRepliesTable">
-                        <thead><tr><th style="width:45px;">S.No</th><th class="text-left">Booker</th><th class="text-left">Shop Name</th><th class="text-right">Purana Baqaya</th><th class="text-center">Kab Se</th><th class="text-left">Jawab</th><th class="text-center">Vaada Date</th><th class="text-left">Note</th><th class="text-center">Time</th></tr></thead>
-                        <tbody id="drRepliesBody"><tr><td colspan="9" class="text-center">Loading…</td></tr></tbody>
-                    </table>
-                </div>
-            </div>
-
-            <div class="dr-replies no-print" id="drCautionAdminBox">
-                <h3 style="font-size:15px;margin:22px 0 4px;">🛡️ Caution Shops — Admin Control</h3>
-                <p style="margin:0 0 8px;font-size:12px;opacity:.85;">Jis shop ka balance hamesha pending rehta hai aur us ka caution booker ko nahi bhejna, us ke saath <b>🙈 Hide</b> dabayen. Booker jin shops ko <b>🏢 Distributor se connected</b> mark kare, woh bhi yahan hidden aati hain. Wapas caution par lane ke liye <b>👁 Unhide</b>.</p>
-                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
-                    <input type="text" id="caSearch" placeholder="🔍 Shop / Booker search..." oninput="renderCautionAdmin()" style="flex:1;min-width:180px;">
-                    <select id="caShow" onchange="renderCautionAdmin()" style="width:auto;">
-                        <option value="ALL">Sab (active + hidden)</option>
-                        <option value="ACTIVE">Sirf active caution</option>
-                        <option value="HIDDEN">Sirf hidden</option>
-                    </select>
-                </div>
-                <div class="table-responsive">
-                    <table id="caTable">
-                        <thead><tr><th style="width:45px;">S.No</th><th class="text-left">Booker</th><th class="text-left">Shop Name</th><th class="text-right">Purana Baqaya</th><th class="text-center">Bill Date</th><th class="text-center">Aakhri Recovery</th><th class="text-center">Status</th><th class="text-center">Action</th></tr></thead>
-                        <tbody id="caBody"><tr><td colspan="8" class="text-center">Loading…</td></tr></tbody>
-                    </table>
-                </div>
             </div>
         </div>
 
@@ -3344,11 +3220,7 @@ html.zoom-btn-dragging, html.zoom-btn-dragging body{ overscroll-behavior:none !i
                 <div class="form-group">
                     <label>Role <span class="required-star">*</span>:</label>
                     <select id="newUserRole" onchange="toggleUserRoleFields()">
-                        <option value="data_entry">Data Entry Operator (Only Data Entry Allowed)</option>
-                        <option value="dashboard_only">Dashboard Only (Selected Booker Access)</option>
-                        <option value="custom">Custom Access (Admin Decides Everything)</option>
                         <option value="booker">Booker (View Only - Assigned Booker Shops)</option>
-                        <option value="shop">Shop Ledger (Single Shop Access)</option>
                         <option value="admin">Admin (Full Access)</option>
                     </select>
                 </div>
@@ -3361,11 +3233,6 @@ html.zoom-btn-dragging, html.zoom-btn-dragging body{ overscroll-behavior:none !i
                     </select>
                 </div>
 
-                <!-- Dashboard Allowed Bookers Checkboxes -->
-                <div class="form-group" id="dashBookersGroup" style="grid-column:1/-1;">
-                    <label>📊 Select Allowed Dashboard Bookers (Visible in Dashboard Summary):</label>
-                    <div class="shop-permission-box" id="dashBookersCheckboxesList" style="max-height:150px; margin-bottom:10px;"></div>
-                </div>
                 <div class="form-group" id="allowedShopsGroup" style="grid-column:1/-1; display:none;">
                     <label style="margin-bottom:5px;">Select Allowed Shops:</label>
                     <select id="filterBookerShopsDropdown" onchange="populateShopsCheckboxesByBooker(this.value)" style="margin-bottom:10px;">
@@ -3376,32 +3243,6 @@ html.zoom-btn-dragging, html.zoom-btn-dragging body{ overscroll-behavior:none !i
                     </div>
                     <label>Check shops allowed for this user:</label>
                     <div class="shop-permission-box" id="shopsCheckboxesList"></div>
-                </div>
-
-                <div class="form-group" id="dashHiddenShopsGroup" style="grid-column:1/-1; display:none;">
-                    <label style="margin-bottom:5px;">📊 Dashboard: Select Shops to Hide (within selected bookers):</label>
-                    <select id="dashShopBookerFilter" onchange="populateDashboardHiddenShops(this.value)" style="margin-bottom:10px;">
-                        <option value="ALL">-- Select Booker --</option>
-                    </select>
-                    <div class="shop-permission-box" id="dashHiddenShopsCheckboxes" style="max-height:180px;"></div>
-                </div>
-
-                <div class="form-group" id="customAccessGroup" style="grid-column:1/-1; display:none; border:1px solid #17a2b8; background:#f4fcff; padding:12px; border-radius:8px;">
-                    <label style="color:#0b7285; font-size:14px;">🛠️ Custom Access — Admin decides exactly what this user can see:</label>
-                    <div style="display:flex; gap:12px; flex-wrap:wrap; margin:8px 0 12px;">
-                        <label class="checkbox-label"><input type="checkbox" id="customTabDashboard"> 📊 Dashboard</label>
-                        <label class="checkbox-label"><input type="checkbox" id="customTabBooker"> 👔 Booker Detail</label>
-                        <label class="checkbox-label"><input type="checkbox" id="customTabLedger"> 🔍 Shop Ledger</label>
-                    </div>
-                    <div style="font-weight:bold; margin-bottom:5px;">Allowed Bookers — in bookers ka data Dashboard + Booker Detail mein show hoga:</div>
-                    <div class="shop-permission-box" id="customBookersCheckboxes" style="max-height:150px; margin-bottom:12px;"></div>
-                    <div style="font-weight:bold; margin-bottom:5px;">Hide Shops — selected booker ki jo shops yahan select hongi, woh Dashboard totals aur Booker Detail dono se hide hongi:</div>
-                    <select id="customHideBookerSelect" onchange="populateCustomHiddenShops(this.value)" style="margin-bottom:8px;">
-                        <option value="">-- Select Allowed Booker --</option>
-                    </select>
-                    <input type="text" id="customShopSearchInput" placeholder="🔍 Search shop to hide..." oninput="filterCustomShops(this.value)" style="margin-bottom:8px;">
-                    <div class="shop-permission-box" id="customShopsCheckboxes" style="max-height:200px;"></div>
-                    <small style="display:block; margin-top:7px; color:#666;">Selected Bookers ki tamam shops default show hongi. Sirf yahan selected shops hide hongi. Shop Ledger Custom Access user ke liye available nahi hoga.</small>
                 </div>
 
                 <button type="button" class="btn-add" id="saveUserBtn" onclick="saveUser()">Create User 👤</button>
@@ -3455,14 +3296,6 @@ html.zoom-btn-dragging, html.zoom-btn-dragging body{ overscroll-behavior:none !i
                 <div>
                     <input type="file" id="restoreFileInput" accept=".json" style="display:none;" onchange="restoreBackup(event)">
                     <button class="btn-restore" onclick="document.getElementById('restoreFileInput').click()">Restore Backup 📥</button>
-                </div>
-            </div>
-            <div class="backup-box" style="border-color:#b00020; background: rgba(255,240,240,0.80); display:block;">
-                <strong style="color:#b00020;">3. 🗑️ Clear All Data (Khatarnak)</strong>
-                <p style="margin:3px 0 10px 0; font-size:12px; color:#555;">Clear karne se pehle backup file khud download hoti hai. Users (login), branding aur Firebase config kabhi delete nahi hote. Internet zaruri hai.</p>
-                <div style="display:flex;gap:10px;flex-wrap:wrap;">
-                    <button type="button" class="btn-delete" style="padding:10px 14px;" onclick="clearAllSystemData('entries')">🗑️ Sirf Entries Clear (Ledger)</button>
-                    <button type="button" class="btn-delete" style="padding:10px 14px;background:#7a0014;" onclick="clearAllSystemData('all')">☠️ Sab Kuch Clear (Entries + Routes + Dukan + Booker list)</button>
                 </div>
             </div>
         </div>
@@ -3643,9 +3476,6 @@ body.night-theme .brand-header-text, body.game-theme .brand-header-text{ color:#
     <!-- FIREBASE -->
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
-    <!-- Ledger upload helpers: PDF text extraction + image OCR -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
 
     <script>
@@ -4301,7 +4131,6 @@ body.night-theme .brand-header-text, body.game-theme .brand-header-text{ color:#
             const configs = {
                 dashBookerTable: { title: 'BOOKER SUMMARY REPORT', subtitle: 'Booker-wise consolidated credit and recovery summary' },
                 transactionTable: { title: 'DAILY TRANSACTIONS REPORT', subtitle: 'Daily credit and recovery entries' },
-                dayReportTable: { title: 'DAY CREDIT REPORT', subtitle: 'Shop-wise old balance, selected day credit / recovery and new balance' },
                 ledgerTable: { title: 'SHOP LEDGER REPORT', subtitle: 'Shop-wise transaction ledger with running balance' },
                 bookerShopsTable: { title: 'BOOKER DETAIL REPORT', subtitle: 'Shop-wise balance summary for selected order booker' },
                 shopsTable: { title: 'SHOPS DIRECTORY & BALANCE REPORT', subtitle: 'All shops with assigned booker and current balance' }
@@ -4856,7 +4685,7 @@ body.night-theme .print-date-bar > div{color:#f4f6f8 !important;}
 
         /* LOGIN: fresh Firebase sync + readable daily rotating Urdu quote. */
         const LOGIN_SYNC_MS = 4500;
-        const LOGIN_SYNC_QUOTE_STORAGE = 'al_qadir_login_quotes_daily_v1';
+        const LOGIN_SYNC_QUOTE_STORAGE = 'marketcredit_login_quotes_daily_v1';
         const LOGIN_SYNC_QUOTES = [
             'محنت کبھی ضائع نہیں جاتی۔',
             'صبر کامیابی کی پہلی سیڑھی ہے۔',
@@ -5321,7 +5150,7 @@ body.night-theme .print-date-bar > div{color:#f4f6f8 !important;}
         /* Data sync/resume par user ko current tab se dashboard par mat bhejo —
            agar current tab us user ke liye allowed hai to wahi tab rehne do. */
         function keepCurrentTabOrOpen(defaultTabId, defaultBtnId) {
-            const TAB_BTN = { dashboard:'tabDashBtn', entry:'tabEntryBtn', ledger:'tabLedgerBtn', bookerLedger:'tabBookerBtn', shops:'tabShopsBtn', users:'tabUsersBtn', backup:'tabBackupBtn', companyProfile:'tabCompanyProfileBtn', personalRecovery:'tabPersonalRecoveryBtn', dayReport:'tabDayReportBtn', routeDay:'tabRouteDayBtn' };
+            const TAB_BTN = { dashboard:'tabDashBtn', entry:'tabEntryBtn', ledger:'tabLedgerBtn', bookerLedger:'tabBookerBtn', shops:'tabShopsBtn', users:'tabUsersBtn', backup:'tabBackupBtn', companyProfile:'tabCompanyProfileBtn', personalRecovery:'tabPersonalRecoveryBtn', routeDay:'tabRouteDayBtn' };
             const active = document.querySelector('.tab-content.active');
             const activeId = active ? active.id : '';
             const role = String((currentUser && currentUser.role) || '').toLowerCase();
@@ -5353,7 +5182,7 @@ body.night-theme .print-date-bar > div{color:#f4f6f8 !important;}
         }
 
         /* REPORT ZOOM: each report can be enlarged/reduced without changing browser zoom. */
-        const REPORT_ZOOM_TABS = new Set(['dashboard','entry','dayReport','routeDay','ledger','bookerLedger','shops','personalRecovery']);
+        const REPORT_ZOOM_TABS = new Set(['dashboard','entry','routeDay','ledger','bookerLedger','shops','personalRecovery']);
         let reportZoom = 1;
         function applyReportZoom() {
             const active = document.querySelector('.tab-content.active');
@@ -5418,7 +5247,6 @@ body.night-theme .print-date-bar > div{color:#f4f6f8 !important;}
             if (tabId === 'personalRecovery' && typeof window.refreshPersonalRecovery === 'function') { window.refreshPersonalRecovery(); return; }
             if (tabId === 'dashboard') renderDashboard();
             else if (tabId === 'entry') renderTransactions();
-            else if (tabId === 'dayReport') renderDayReport();
             else if (tabId === 'routeDay') { if (typeof window.renderRouteDay === 'function') window.renderRouteDay(); }
             else if (tabId === 'ledger') { populateShopDropdownsForLedger(); renderLedger(); }
             else if (tabId === 'bookerLedger') renderBookerDetail();
@@ -6270,131 +6098,6 @@ body.night-theme .print-date-bar > div{color:#f4f6f8 !important;}
             populateShopDropdowns();
         }
 
-        /* CROSS TELLY & DAILY RECONCILIATION */
-        function getCrossTellySelectedDate() {
-            const el = document.getElementById('entryDate');
-            return el ? normalizeDate(el.value.trim()) : '';
-        }
-
-        function getCrossTellyTransactions() {
-            const selectedDate = getCrossTellySelectedDate();
-            if (!selectedDate) return [];
-            return getFilteredTransactionsForUser().filter(t => normalizeDate(t.date) === selectedDate);
-        }
-
-        function performDailyCrossTelly() {
-            const summary = document.getElementById('dailyTellySummaryBox');
-            if (!summary) return;
-
-            const selectedDate = getCrossTellySelectedDate();
-            const dayTx = getCrossTellyTransactions();
-            let actualCredit = 0;
-            let actualRecovery = 0;
-            dayTx.forEach(t => {
-                actualCredit += parseFloat(t.credit) || 0;
-                actualRecovery += parseFloat(t.recovery) || 0;
-            });
-
-            const targetCreditEl = document.getElementById('targetDateCredit');
-            const targetRecoveryEl = document.getElementById('targetDateRecovery');
-            const hasTargetCredit = targetCreditEl && targetCreditEl.value !== '';
-            const hasTargetRecovery = targetRecoveryEl && targetRecoveryEl.value !== '';
-            const targetCredit = hasTargetCredit ? (parseFloat(targetCreditEl.value) || 0) : null;
-            const targetRecovery = hasTargetRecovery ? (parseFloat(targetRecoveryEl.value) || 0) : null;
-            const creditDiff = targetCredit === null ? null : actualCredit - targetCredit;
-            const recoveryDiff = targetRecovery === null ? null : actualRecovery - targetRecovery;
-
-            if (!selectedDate) {
-                summary.innerHTML = 'براہِ کرم پہلے Entry Date درج کریں۔';
-                return;
-            }
-
-            let html = `<b>📅 ${selectedDate}</b> &nbsp; | &nbsp; Entries: ${dayTx.length}`;
-            html += `<br>Actual Credit: <b>Rs. ${actualCredit.toLocaleString()}</b>`;
-            html += ` &nbsp; | &nbsp; Actual Recovery: <b>Rs. ${actualRecovery.toLocaleString()}</b>`;
-            if (targetCredit !== null) {
-                html += `<br>Credit Difference: <b>${creditDiff === 0 ? '✓ Match' : '⚠ Rs. ' + Math.abs(creditDiff).toLocaleString() + (creditDiff > 0 ? ' Extra' : ' Short')}</b>`;
-            }
-            if (targetRecovery !== null) {
-                html += ` &nbsp; | &nbsp; Recovery Difference: <b>${recoveryDiff === 0 ? '✓ Match' : '⚠ Rs. ' + Math.abs(recoveryDiff).toLocaleString() + (recoveryDiff > 0 ? ' Extra' : ' Short')}</b>`;
-            }
-            summary.innerHTML = html;
-        }
-
-        function searchCrossTelly() {
-            const resultBox = document.getElementById('crossTellyResults');
-            const amountEl = document.getElementById('crossTellyAmount');
-            if (!resultBox || !amountEl) return;
-
-            const amount = parseFloat(amountEl.value);
-            if (isNaN(amount)) {
-                resultBox.style.display = 'block';
-                resultBox.innerHTML = '<b>⚠️ Amount درج کریں۔</b>';
-                return;
-            }
-
-            const dayTx = getCrossTellyTransactions();
-            const matches = [];
-            dayTx.forEach((t, i) => {
-                const credit = parseFloat(t.credit) || 0;
-                const recovery = parseFloat(t.recovery) || 0;
-                if (credit === amount || recovery === amount) {
-                    matches.push({ t, type: credit === amount ? 'Credit' : 'Recovery', amount: credit === amount ? credit : recovery });
-                }
-            });
-
-            resultBox.style.display = 'block';
-            if (!matches.length) {
-                resultBox.innerHTML = `<b>🔎 Rs. ${amount.toLocaleString()} نہیں ملا</b> — منتخب تاریخ ${getCrossTellySelectedDate() || '-'} میں کوئی exact Credit/Recovery entry نہیں۔`;
-                return;
-            }
-
-            resultBox.innerHTML = `<b>🔎 Rs. ${amount.toLocaleString()} — ${matches.length} match${matches.length > 1 ? 'es' : ''}</b>` +
-                `<div style="overflow-x:auto; margin-top:8px;"><table style="width:100%; border-collapse:collapse; font-size:12px;">` +
-                `<tr><th style="padding:5px; border-bottom:1px solid #ddd; text-align:left;">Date</th><th style="padding:5px; border-bottom:1px solid #ddd; text-align:left;">Booker</th><th style="padding:5px; border-bottom:1px solid #ddd; text-align:left;">Shop</th><th style="padding:5px; border-bottom:1px solid #ddd;">Type</th><th style="padding:5px; border-bottom:1px solid #ddd; text-align:right;">Amount</th><th style="padding:5px; border-bottom:1px solid #ddd;">Ref</th></tr>` +
-                matches.map(m => `<tr><td style="padding:5px;">${m.t.date || '-'}</td><td style="padding:5px;">${m.t.booker || '-'}</td><td style="padding:5px;"><b>${m.t.shop || '-'}</b></td><td style="padding:5px; text-align:center;">${m.type}</td><td style="padding:5px; text-align:right;">Rs. ${m.amount.toLocaleString()}</td><td style="padding:5px;">${m.t.ref || '-'}</td></tr>`).join('') +
-                `</table></div>`;
-        }
-
-        function autoAuditMismatches() {
-            const resultBox = document.getElementById('crossTellyResults');
-            if (!resultBox) return;
-
-            const selectedDate = getCrossTellySelectedDate();
-            const dayTx = getCrossTellyTransactions();
-            let actualCredit = 0, actualRecovery = 0;
-            dayTx.forEach(t => {
-                actualCredit += parseFloat(t.credit) || 0;
-                actualRecovery += parseFloat(t.recovery) || 0;
-            });
-
-            const targetCreditEl = document.getElementById('targetDateCredit');
-            const targetRecoveryEl = document.getElementById('targetDateRecovery');
-            const targetCredit = targetCreditEl && targetCreditEl.value !== '' ? (parseFloat(targetCreditEl.value) || 0) : null;
-            const targetRecovery = targetRecoveryEl && targetRecoveryEl.value !== '' ? (parseFloat(targetRecoveryEl.value) || 0) : null;
-
-            resultBox.style.display = 'block';
-            if (!selectedDate) {
-                resultBox.innerHTML = '<b>⚠️ پہلے Entry Date درج کریں۔</b>';
-                return;
-            }
-            if (targetCredit === null && targetRecovery === null) {
-                resultBox.innerHTML = '<b>⚠️ Scan Mismatches کے لیے Expected Credit یا Expected Recovery میں کم از کم ایک target درج کریں۔</b>';
-                return;
-            }
-
-            const creditDiff = targetCredit === null ? 0 : actualCredit - targetCredit;
-            const recoveryDiff = targetRecovery === null ? 0 : actualRecovery - targetRecovery;
-            const creditText = targetCredit === null ? 'Not set' : (creditDiff === 0 ? '✓ Match' : `⚠ ${creditDiff > 0 ? 'Extra' : 'Short'} Rs. ${Math.abs(creditDiff).toLocaleString()}`);
-            const recoveryText = targetRecovery === null ? 'Not set' : (recoveryDiff === 0 ? '✓ Match' : `⚠ ${recoveryDiff > 0 ? 'Extra' : 'Short'} Rs. ${Math.abs(recoveryDiff).toLocaleString()}`);
-
-            resultBox.innerHTML = `<b>⚡ Daily Mismatch Scan — ${selectedDate}</b>` +
-                `<div style="margin-top:8px; display:flex; gap:10px; flex-wrap:wrap;">` +
-                `<div style="padding:8px; border:1px solid #ddd; border-radius:5px; min-width:180px;"><b>Credit</b><br>Target: Rs. ${targetCredit === null ? '-' : targetCredit.toLocaleString()}<br>Actual: Rs. ${actualCredit.toLocaleString()}<br>Result: <b>${creditText}</b></div>` +
-                `<div style="padding:8px; border:1px solid #ddd; border-radius:5px; min-width:180px;"><b>Recovery</b><br>Target: Rs. ${targetRecovery === null ? '-' : targetRecovery.toLocaleString()}<br>Actual: Rs. ${actualRecovery.toLocaleString()}<br>Result: <b>${recoveryText}</b></div>` +
-                `</div>`;
-        }
-
         /* CSV BULK ENTRY */
         function downloadCSVSample() {
             const csv = [
@@ -6410,7 +6113,7 @@ body.night-theme .print-date-bar > div{color:#f4f6f8 !important;}
             const url = URL.createObjectURL(blob);
             const link = document.createElement('a');
             link.href = url;
-            link.download = 'Al_Qadir_Bulk_Entry_Sample.csv';
+            link.download = 'Market_Credit_Bulk_Entry_Sample.csv';
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
@@ -6639,7 +6342,6 @@ body.night-theme .print-date-bar > div{color:#f4f6f8 !important;}
             if (data.errors.length) message += '\n\nSkipped ' + data.errors.length + ' row(s):\n' + data.errors.slice(0,10).join('\n') + (data.errors.length>10?'\n...':'');
             alert(message);
             if (input) input.value = '';
-            offerDayReportAfterImport(data.imported);
         }
 
         function uploadBulkCSV(event) {
@@ -6754,7 +6456,6 @@ body.night-theme .print-date-bar > div{color:#f4f6f8 !important;}
                     let message = 'CSV Upload Successful! ' + imported.length + ' entries imported.';
                     if (errors.length) message += '\n\nSkipped ' + errors.length + ' row(s):\n' + errors.slice(0, 10).join('\n') + (errors.length > 10 ? '\n...' : '');
                     alert(message);
-                    offerDayReportAfterImport(imported);
                 } catch (err) {
                     console.error('CSV upload failed:', err);
                     alert('CSV upload failed. Please use the downloaded sample format.');
@@ -6941,136 +6642,14 @@ body.night-theme .print-date-bar > div{color:#f4f6f8 !important;}
         }
 
 
-        /* ================= DAY CREDIT REPORT =================
-           Selected date par SIRF woh shops: jin ka purana balance tha, us din purana poora wapas nahi
-           aaya (kuch nahi ya thora aaya), aur phir bhi naya credit diya gaya.
-           Purana clear + naya credit, sirf recovery, aur nayi shops report me NAHI aati. */
-        const DR_HIDDEN_KEY = 'marketcredit_dr_hidden_bookers_v1';
+        /* Tarih ka helper (Booker Caution ke liye) */
         function drTodayYmd() { const n = new Date(); return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`; }
-        function drTxYmd(t) { const p = normalizeDate(t && t.date ? t.date : '').toString().split('-'); return p.length === 3 ? `${p[2].padStart(4,'0')}-${p[1].padStart(2,'0')}-${p[0].padStart(2,'0')}` : ''; }
-        function drGetHidden() { try { return new Set(JSON.parse(localStorage.getItem(DR_HIDDEN_KEY) || '[]')); } catch (_) { return new Set(); } }
-        function drSaveHidden(set) { try { localStorage.setItem(DR_HIDDEN_KEY, JSON.stringify([...set])); } catch (_) {} }
-        function drToggleBooker(cb) { const h = drGetHidden(); if (cb.checked) h.delete(cb.value); else h.add(cb.value); drSaveHidden(h); renderDayReport(); }
-        function drSetAllBookers(on) {
-            const h = drGetHidden();
-            document.querySelectorAll('#drBookerList input[type=checkbox]').forEach(cb => { if (on) h.delete(cb.value); else h.add(cb.value); });
-            drSaveHidden(h); renderDayReport();
-        }
-        document.addEventListener('click', e => { const d = document.getElementById('drBookerPick'); if (d && d.open && !d.contains(e.target)) d.open = false; });
-        function openDayReport(ymd) {
-            const d = document.getElementById('dayReportDate');
-            if (d) d.value = ymd || d.value || drTodayYmd();
-            openTab('dayReport', document.getElementById('tabDayReportBtn'));
-            window.scrollTo({ top: 0, behavior: 'auto' });
-        }
-        function openDayReportFromEntry() {
-            const f = document.getElementById('entryFilterFrom')?.value || '', to = document.getElementById('entryFilterTo')?.value || '';
-            let ymd = (f && (!to || f === to)) ? f : '';
-            if (!ymd) ymd = drTxYmd({ date: document.getElementById('entryDate')?.value || '' }) || drTodayYmd();
-            openDayReport(ymd);
-        }
-        function offerDayReportAfterImport(list) {
-            try {
-                const dates = [...new Set((list || []).map(drTxYmd).filter(Boolean))].sort();
-                if (!dates.length) return;
-                const last = dates[dates.length - 1], label = selectedDateToLabel(last);
-                const msg = dates.length === 1
-                    ? `Kya ${label} ki Day Report dekhni hai?\n(Woh shops jin ka purana balance clear nahi hua aur naya credit diya gaya)`
-                    : `File me ${dates.length} dates ki entries thin. Kya aakhri date ${label} ki Day Report dekhni hai?`;
-                if (confirm(msg)) openDayReport(last);
-            } catch (e) { console.warn('Day report offer:', e); }
-        }
-        function renderDayReport() {
-            const tbody = document.getElementById('dayReportTable');
-            if (!tbody) return;
-            const dateEl = document.getElementById('dayReportDate');
-            if (!dateEl.value) dateEl.value = drTodayYmd();
-            const D = dateEl.value, label = selectedDateToLabel(D);
-            setReportAsOfDate('Day Credit Report', D);
-            const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-            const num = v => parseFloat(v) || 0;
-            const up = v => String(v || 'UNASSIGNED').trim().replace(/\s+/g, ' ').toUpperCase();
-            const rs = v => 'Rs. ' + (Math.round(v * 100) / 100).toLocaleString();
-            const all = getFilteredTransactionsForUser() || [];
-            const dayTx = all.filter(t => drTxYmd(t) === D);
-
-            /* shops that had an entry on this date (all bookers first, filter later) */
-            const shops = new Map();
-            dayTx.forEach(t => {
-                const k = normalizeShopKey(t.shop); if (!k) return;
-                let s = shops.get(k);
-                if (!s) { s = { name: String(t.shop).trim(), bookers: [], credit: 0, recovery: 0, old: 0 }; shops.set(k, s); }
-                const b = up(t.booker); if (!s.bookers.includes(b)) s.bookers.push(b);
-                s.credit += num(t.credit); s.recovery += num(t.recovery);
-            });
-            /* old balance = every entry of that shop BEFORE the selected date */
-            all.forEach(t => {
-                const s = shops.get(normalizeShopKey(t.shop)); if (!s) return;
-                const y = drTxYmd(t);
-                if (y && y < D) s.old += num(t.credit) - num(t.recovery);
-            });
-            /* keep ONLY: old balance tha + recovery purane se kam + naya credit diya */
-            const flagged = [];
-            shops.forEach(s => {
-                const o = Math.round(s.old * 100) / 100;
-                if (o > 0 && s.credit > 0 && s.recovery < o && (o - s.recovery) >= 100) {
-                    flagged.push({ ...s, o, booker: s.bookers.join(' / '), pend: Math.round((o - s.recovery) * 100) / 100, nb: Math.round((o + s.credit - s.recovery) * 100) / 100 });
-                }
-            });
-
-            /* booker checkbox filter (choice is remembered on this device) */
-            const hidden = drGetHidden();
-            const dayBookers = [...new Set(dayTx.map(t => up(t.booker)))].sort((a, b) => a.localeCompare(b));
-            const flagCount = b => flagged.filter(x => x.bookers.includes(b)).length;
-            const listEl = document.getElementById('drBookerList');
-            if (listEl) listEl.innerHTML = dayBookers.length
-                ? dayBookers.map(b => `<label class="dr-booker-row"><input type="checkbox" value="${esc(b)}" ${hidden.has(b) ? '' : 'checked'} onchange="drToggleBooker(this)"> ${esc(b)} <small>${flagCount(b) || ''}</small></label>`).join('')
-                : '<div style="padding:6px;color:#777;font-size:12px;">Is date ki koi entry nahi.</div>';
-            const shownBookers = dayBookers.filter(b => !hidden.has(b));
-            const sumEl = document.getElementById('drBookerSummary');
-            if (sumEl) sumEl.textContent = !dayBookers.length ? '-' : shownBookers.length === dayBookers.length ? 'All' : shownBookers.length === 0 ? 'None' : shownBookers.length <= 2 ? shownBookers.join(', ') : shownBookers.length + ' selected';
-            window.__drSelectedBookers = shownBookers.length === dayBookers.length ? [] : shownBookers;
-
-            const isShown = x => x.bookers.some(b => !hidden.has(b));
-            const rows = flagged.filter(isShown).sort((a, b) => a.booker.localeCompare(b.booker) || b.pend - a.pend || a.name.localeCompare(b.name));
-            const entries = dayTx.filter(t => !hidden.has(up(t.booker))).length;
-
-            let html = '', T = { o: 0, r: 0, c: 0, nb: 0, p: 0 };
-            rows.forEach((x, i) => {
-                T.o += x.o; T.r += x.recovery; T.c += x.credit; T.nb += x.nb; T.p += x.pend;
-                html += `<tr>
-                    <td class="text-center">${i + 1}</td>
-                    <td class="text-left">${esc(x.booker)}</td>
-                    <td class="text-left"><strong>${esc(x.name)}</strong></td>
-                    <td class="text-right">${formatBalance(x.o)}</td>
-                    <td class="text-right">${x.recovery > 0 ? x.recovery.toLocaleString() : '-'}</td>
-                    <td class="text-right">${x.credit.toLocaleString()}</td>
-                    <td class="text-right">${formatBalance(x.nb)}</td>
-                </tr>`;
-            });
-            if (!rows.length) html = `<tr><td colspan="7" class="text-center" style="padding:16px;">${dayTx.length ? '✅ Is date par aisi koi shop nahi jis ka purana balance clear na hua ho aur naya credit diya gaya ho.' : 'Is date (' + esc(label) + ') ki koi entry nahi mili.'}</td></tr>`;
-            tbody.innerHTML = html;
-
-            const foot = document.getElementById('dayReportFoot');
-            if (foot) foot.innerHTML = rows.length ? `<tr><td colspan="3" class="text-left">TOTAL (${rows.length} shops)</td><td class="text-right">${formatBalance(Math.round(T.o*100)/100)}</td><td class="text-right">${T.r.toLocaleString()}</td><td class="text-right">${T.c.toLocaleString()}</td><td class="text-right">${formatBalance(Math.round(T.nb*100)/100)}</td></tr>` : '';
-
-            document.getElementById('drEntries').innerText = String(entries);
-            document.getElementById('drShops').innerText = String(rows.length);
-            document.getElementById('drPending').innerText = rs(T.p);
-            document.getElementById('drCredit').innerText = rs(T.c);
-
-            renderCautionReplies(D);
-            const note = document.getElementById('dayReportNote');
-            if (note) note.innerHTML = rows.length
-                ? `📅 <b>${esc(label)}</b>: total <b>${entries}</b> entries. In me se <b>${rows.length}</b> shops ka purana balance <b>${rs(T.p)}</b> clear nahi hua, magar un ko naya credit <b>${rs(T.c)}</b> de diya gaya.`
-                : '';
-        }
 
         /* ================= BOOKER DAILY CAUTION =================
            Din me pehli dafa app khulne par booker ko uski woh shops dikhai jati hain jin ka purana balance
            clear nahi hua aur naya credit diya gaya. Shop tab tak list me rehti hai jab tak purana baqaya
            recovery se poora wapas na aa jaye. Har shop ka jawab dena lazmi hai; jawab Firebase
-           (pos_booker_cautions) me save hota hai aur Admin Day Report me dekh sakta hai. */
+           (pos_booker_cautions) me save hota hai aur Admin dekh sakta hai. */
         const BC_REASONS = ['Kal tak recovery ho jayegi', 'Is hafte me recovery ho jayegi', 'Shop wala payment nahi de raha', 'Shop band thi / malik nahi mila', 'Amount par ikhtilaf (dispute) hai', 'Doosri wajah (note likhein)'];
         const BC_QUEUE_KEY = 'marketcredit_caution_pending_v1';
         /* Caution rule: shop ka jo credit 30 din se zyada purana hai aur abhi tak clear nahi hua (FIFO:
@@ -7353,34 +6932,10 @@ body.night-theme .print-date-bar > div{color:#f4f6f8 !important;}
         function toggleUserRoleFields() {
             const role = document.getElementById('newUserRole').value;
             const bookerGroup = document.getElementById('assignedBookerGroup');
-            const dashGroup = document.getElementById('dashBookersGroup');
             const allowedShopsGroup = document.getElementById('allowedShopsGroup');
-            const hiddenDashGroup = document.getElementById('dashHiddenShopsGroup');
-            const customGroup = document.getElementById('customAccessGroup');
-            const label = bookerGroup.querySelector('label');
-            const bookerInput = document.getElementById('newBookerName');
-            const shopSelect = document.getElementById('newShopName');
-
-            bookerGroup.style.display = (role === 'booker' || role === 'shop') ? 'flex' : 'none';
-            if (bookerInput) bookerInput.style.display = role === 'booker' ? '' : 'none';
-            if (shopSelect) shopSelect.style.display = role === 'shop' ? '' : 'none';
-            if (role === 'shop') populateAssignedShopDropdown();
-            dashGroup.style.display = (role === 'dashboard_only') ? 'flex' : 'none';
-            allowedShopsGroup.style.display = (role === 'booker') ? 'flex' : 'none';
-            hiddenDashGroup.style.display = (role === 'dashboard_only') ? 'flex' : 'none';
-            customGroup.style.display = (role === 'custom') ? 'flex' : 'none';
-
-            if (label) label.innerHTML = role === 'shop'
-                ? 'Assigned Shop Name <span class="required-star">*</span>:'
-                : 'Assigned Booker Name <span class="required-star">*</span>:';
-
-            if (role === 'booker' || role === 'shop') populateShopsCheckboxes();
-            if (role === 'dashboard_only') {
-                populateDashboardBookerCheckboxes();
-                populateDashboardBookerDropdown();
-                populateDashboardHiddenShops('ALL');
-            }
-            if (role === 'custom') populateCustomAccessLists();
+            if (bookerGroup) bookerGroup.style.display = (role === 'booker') ? 'flex' : 'none';
+            if (allowedShopsGroup) allowedShopsGroup.style.display = (role === 'booker') ? 'flex' : 'none';
+            if (role === 'booker') populateShopsCheckboxes();
         }
 
         function populateCustomAccessLists(selectedBookers = [], hiddenMap = {}) {
@@ -7656,7 +7211,7 @@ body.night-theme .print-date-bar > div{color:#f4f6f8 !important;}
             document.getElementById('newUsername').value = u.username || '';
             document.getElementById('newPassword').value = '';
             document.getElementById('newPassword').placeholder = 'Khaali chhoden = purana password hi rahega';
-            document.getElementById('newUserRole').value = u.role || 'data_entry';
+            document.getElementById('newUserRole').value = (u.role === 'admin') ? 'admin' : 'booker';
             document.getElementById('newBookerName').value = u.bookerName || '';
             const existingAssignedShop = u.assignedShopName || (u.role === 'shop' ? u.bookerName : '');
             populateAssignedShopDropdown(existingAssignedShop || '');
@@ -7871,98 +7426,6 @@ body.night-theme .print-date-bar > div{color:#f4f6f8 !important;}
             populateEntryBookersDropdown();
             populateAssignedShopDropdown();
             alert('Shop changes saved successfully.');
-        }
-
-        /* PHOTO / PDF LEDGER IMPORT */
-        let pendingLedgerRows = [];
-        function setLedgerUploadStatus(msg, ok) {
-            const el = document.getElementById('ledgerUploadStatus');
-            if (!el) return;
-            el.style.display = 'block';
-            el.style.borderColor = ok ? '#b7dfc2' : '#f1b0b7';
-            el.style.background = ok ? '#f3fff6' : '#fff5f5';
-            el.innerHTML = msg;
-        }
-        function clearLedgerUploadPreview() {
-            pendingLedgerRows = [];
-            const p = document.getElementById('ledgerUploadPreview'); if (p) { p.style.display='none'; p.innerHTML=''; }
-            const st = document.getElementById('ledgerUploadStatus'); if (st) { st.style.display='none'; st.innerHTML=''; }
-            const input = document.getElementById('ledgerUploadInput'); if (input) input.value='';
-        }
-        function ledgerDateFromText(v) {
-            const m = String(v||'').match(/\b(\d{1,2})[\/-](\d{1,2})[\/-](\d{2,4})\b/);
-            return m ? normalizeDate(`${m[1]}-${m[2]}-${m[3]}`) : '';
-        }
-        function ledgerNumber(v) {
-            if (v == null) return 0;
-            const cleaned = String(v).replace(/,/g,'').replace(/[^0-9.\-]/g,'');
-            const n = parseFloat(cleaned); return Number.isFinite(n) ? n : 0;
-        }
-        function parseLedgerText(text, defaultShop) {
-            const lines = String(text||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
-            const rows=[];
-            const dateRe=/\b\d{1,2}[\/-]\d{1,2}[\/-]\d{2,4}\b/;
-            lines.forEach(line=>{
-                const dateM=line.match(dateRe);
-                if(!dateM) return;
-                const date=ledgerDateFromText(dateM[0]);
-                const rest=line.replace(dateM[0],' ').trim();
-                const nums=rest.match(/-?\d[\d,]*(?:\.\d+)?/g)||[];
-                if(!nums.length) return;
-                const values=nums.map(ledgerNumber);
-                let credit=0,recovery=0;
-                const low=rest.toLowerCase();
-                if(/recovery|received|cash|wasooli|وصولی/.test(low)) { recovery=values[values.length-1]||0; }
-                else if(/credit|udhaar|amount|sale|ادھار/.test(low)) { credit=values[values.length-1]||0; }
-                else if(values.length>=2) { credit=values[values.length-2]||0; recovery=values[values.length-1]||0; }
-                else { credit=values[0]||0; }
-                const ref=rest.replace(/-?\d[\d,]*(?:\.\d+)?/g,' ').replace(/\s+/g,' ').trim();
-                rows.push({date,booker:(document.getElementById('bookerName')?.value||'').trim(),shop:defaultShop||document.getElementById('shopName')?.value.trim()||'',ref:ref||'LEDGER IMPORT',credit,recovery,confidence:(date&&(credit||recovery))?'Review':'Low'});
-            });
-            return rows;
-        }
-        function renderLedgerPreview(rows, rawText) {
-            const box=document.getElementById('ledgerUploadPreview'); if(!box) return;
-            pendingLedgerRows=rows;
-            if(!rows.length) { box.style.display='block'; box.innerHTML='<b>No clear transaction rows found.</b><br>Please make sure the ledger photo/PDF is readable and contains dates plus amounts. You can still use the extracted text below to check the format.'; if(rawText) box.innerHTML += `<pre style="white-space:pre-wrap; max-height:240px; overflow:auto; margin-top:8px;">${String(rawText).replace(/</g,'&lt;')}</pre>`; return; }
-            box.style.display='block';
-            box.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;"><b>Preview — ${rows.length} row(s)</b><button type="button" class="btn-add" style="padding:8px 14px;" onclick="importPendingLedgerRows()">✅ Verify & Add to Daily Entry</button></div>` +
-                `<div class="table-responsive"><table><thead><tr><th>Date</th><th>Booker</th><th>Shop</th><th>Ref</th><th>Credit</th><th>Recovery</th></tr></thead><tbody>` +
-                rows.map((r,i)=>`<tr><td>${r.date||'?'}</td><td>${r.booker||'-'}</td><td>${r.shop||'-'}</td><td>${r.ref||'-'}</td><td>${r.credit.toLocaleString()}</td><td>${r.recovery.toLocaleString()}</td></tr>`).join('') + `</tbody></table></div>`;
-        }
-        function importPendingLedgerRows() {
-            if(!pendingLedgerRows.length) return;
-            const bad=pendingLedgerRows.filter(r=>!r.date||!r.shop||(r.credit===0&&r.recovery===0));
-            if(bad.length) { alert(`${bad.length} row(s) need review before import. Please correct the source/preview.`); return; }
-            if(!currentUser || (currentUser.role!=='admin' && currentUser.role!=='data_entry')) { alert('Only Admin / Data Entry can import ledger rows.'); return; }
-            if(!confirm(`Add ${pendingLedgerRows.length} ledger row(s) into Daily Entry?`)) return;
-            const nowUser=currentUser?currentUser.username:'Admin';
-            pendingLedgerRows.forEach(r=>transactions.push({date:normalizeDate(r.date),booker:(r.booker||'').toUpperCase(),shop:r.shop,ref:r.ref||'LEDGER IMPORT',credit:Number(r.credit)||0,recovery:Number(r.recovery)||0,editedBy:nowUser}));
-            saveTransactionsToCloud(); renderTransactions(); populateShopDropdowns(); clearLedgerUploadPreview();
-            alert(`${pendingLedgerRows.length} ledger row(s) imported successfully. 🚀`);
-        }
-        async function processLedgerUpload(event) {
-            const file=event.target.files && event.target.files[0]; if(!file) return;
-            setLedgerUploadStatus('⏳ Reading ledger file... Please wait.');
-            try {
-                let text='';
-                if(file.type==='application/pdf' || file.name.toLowerCase().endsWith('.pdf')) {
-                    if(!window.pdfjsLib) throw new Error('PDF reader library did not load.');
-                    pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-                    const buf=await file.arrayBuffer(); const pdf=await pdfjsLib.getDocument({data:buf}).promise;
-                    const chunks=[];
-                    for(let i=1;i<=pdf.numPages;i++){ const page=await pdf.getPage(i); const tc=await page.getTextContent(); chunks.push(tc.items.map(x=>x.str).join(' ')); }
-                    text=chunks.join('\n');
-                } else {
-                    if(!window.Tesseract) throw new Error('OCR library did not load.');
-                    const result=await Tesseract.recognize(file,'eng',{logger:m=>{ if(m.status==='recognizing text'&&m.progress) setLedgerUploadStatus(`⏳ OCR reading photo... ${Math.round(m.progress*100)}%`); }});
-                    text=result.data.text||'';
-                }
-                const defaultShop=prompt('Shop name (agar ledger me shop name clear nahi hai to yahan enter karein):', document.getElementById('shopName')?.value||'') || '';
-                const rows=parseLedgerText(text,defaultShop);
-                setLedgerUploadStatus(`✅ File read complete. ${rows.length} possible row(s) found. Preview check karein; system existing entries ko automatically overwrite nahi karega.`, true);
-                renderLedgerPreview(rows,text);
-            } catch(err) { console.error('Ledger upload:',err); setLedgerUploadStatus('❌ Ledger read failed: '+(err.message||err)+'. Please use a clearer PDF/photo or check internet connection for the OCR/PDF libraries.'); }
         }
 
         function addTransaction() {
@@ -8195,18 +7658,14 @@ body.night-theme .print-date-bar > div{color:#f4f6f8 !important;}
                 const f = v('entryFilterFrom'), to = v('entryFilterTo');
                 date = f && to ? (f === to ? ymdLabel(f) : ymdLabel(f) + ' to ' + ymdLabel(to)) : (ymdLabel(f || to) || today);
                 name = v('entrySearchInput');
-            } else if (id === 'dayReportMainTable' || id === 'dayReportTable') {
-                kind = 'Day Credit Report';
-                name = (window.__drSelectedBookers || []).length && window.__drSelectedBookers.length <= 2 ? window.__drSelectedBookers.join(' & ') : '';
-                date = ymdLabel(v('dayReportDate')) || today;
             } else if (id === 'shopsMainTable' || id === 'shopsTable') {
                 kind = 'Shops Balance';
                 name = v('shopsSearchInput') || 'All Shops';
                 date = ymdLabel(v('shopsToDate')) || today;
             }
-            if (!kind) return fallback || 'Al_Qadir_Report';
+            if (!kind) return fallback || 'Market_Credit_Report';
             const parts = [name && !isAll(name) ? name.toUpperCase() : '', kind, date].filter(Boolean);
-            return parts.join(' - ').replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120) || (fallback || 'Al_Qadir_Report');
+            return parts.join(' - ').replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120) || (fallback || 'Market_Credit_Report');
         }
 
         async function downloadCurrentTablePDF(tableId, filename, title) {
@@ -8261,12 +7720,12 @@ body.night-theme .print-date-bar > div{color:#f4f6f8 !important;}
                     if (li >= 0) totalRow[li] = 'TOTAL (' + realRows.length + ' rows)';
                 }
 
-                const reportKeyMap = { dashBookerMainTable:'dashBookerTable', transMainTable:'transactionTable', ledgerMainTable:'ledgerTable', bookerDetailMainTable:'bookerShopsTable', shopsMainTable:'shopsTable', dayReportMainTable:'dayReportTable' };
+                const reportKeyMap = { dashBookerMainTable:'dashBookerTable', transMainTable:'transactionTable', ledgerMainTable:'ledgerTable', bookerDetailMainTable:'bookerShopsTable', shopsMainTable:'shopsTable' };
                 const cfg = getReportConfig(reportKeyMap[table.id] || table.id, filename);
                 const tab = table.closest('.tab-content');
                 const reportTitle = title ? String(title).replace(/_/g, ' ').toUpperCase() : cfg.title;
                 const headingParts = getReportHeadingParts();
-                const heading = ({ dashBookerMainTable:'Booker Summary', transMainTable:'Transactions Record', dayReportMainTable:'Shop-wise Day Report' })[table.id] || '';
+                const heading = ({ dashBookerMainTable:'Booker Summary', transMainTable:'Transactions Record' })[table.id] || '';
                 const summary = tab ? Array.from(tab.querySelectorAll('.summary-card .card')).map(card => ({
                     label: (card.querySelector('h3')?.textContent || '').replace(/\s+/g,' ').trim(),
                     value: (card.querySelector('p')?.textContent || '').replace(/\s+/g,' ').trim()
@@ -8429,7 +7888,7 @@ body.night-theme .print-date-bar > div{color:#f4f6f8 !important;}
                 pdf+='trailer\n<< /Size '+(objs.length+1)+' /Root '+catalog+' 0 R >>\nstartxref\n'+xref+'\n%%EOF';
                 const bytes = new Uint8Array(pdf.length); for (let i = 0; i < pdf.length; i++) bytes[i] = pdf.charCodeAt(i) & 0xFF;
                 const blob=new Blob([bytes],{type:'application/pdf'}); const url=URL.createObjectURL(blob); const a=document.createElement('a');
-                a.href=url; a.download=(filename||'Al_Qadir_Report')+'.pdf'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),15000);
+                a.href=url; a.download=(filename||'Market_Credit_Report')+'.pdf'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),15000);
             } catch(err){ console.error('PDF download failed:',err); alert('PDF download failed. Please use Chrome and allow downloads.'); }
         }
 
@@ -8706,10 +8165,10 @@ body.night-theme .print-date-bar > div{color:#f4f6f8 !important;}
           if(typeof window.toggleAppDrawer==='function') window.toggleAppDrawer(false);
         };
         window.drawerGo = function(tabId) {
-          const ids={dashboard:'tabDashBtn',entry:'tabEntryBtn',ledger:'tabLedgerBtn',bookerLedger:'tabBookerBtn',users:'tabUsersBtn',backup:'tabBackupBtn',companyProfile:'tabCompanyProfileBtn',personalRecovery:'tabPersonalRecoveryBtn',dayReport:'tabDayReportBtn',routeDay:'tabRouteDayBtn'};
+          const ids={dashboard:'tabDashBtn',entry:'tabEntryBtn',ledger:'tabLedgerBtn',bookerLedger:'tabBookerBtn',users:'tabUsersBtn',backup:'tabBackupBtn',companyProfile:'tabCompanyProfileBtn',personalRecovery:'tabPersonalRecoveryBtn',routeDay:'tabRouteDayBtn'};
           const btn=document.getElementById(ids[tabId]);
           const role=String(currentUser?.role||'').toLowerCase();
-          if(['shops','users','backup','companyProfile','entry','dayReport'].includes(tabId) && role!=='admin') { toggleAppDrawer(false); return; }
+          if(['shops','users','backup','companyProfile','entry'].includes(tabId) && role!=='admin') { toggleAppDrawer(false); return; }
           if(tabId==='routeDay' && !['admin','booker'].includes(role)) { toggleAppDrawer(false); return; }
           if(tabId==='shops') { const shopBtn=document.getElementById('tabShopsBtn'); if(shopBtn && getComputedStyle(shopBtn).display==='none'){toggleAppDrawer(false);return;} }
           if(tabId==='personalRecovery') {
@@ -9479,30 +8938,6 @@ body.night-theme .print-date-bar > div{color:#f4f6f8 !important;}
     if (r) { shopMap[k] = r; save(SK, shopMap); db.ref('pos_shop_routes/' + k).set(r); }
     $('rdMShopName').value = ''; st.style.color = '#1a7f37'; st.textContent = '✅ Dukan add ho gayi.';
     renderRouteSetup(); renderRouteDayReport();
-  };
-  /* ---------- Clear All Data ---------- */
-  window.clearAllSystemData = function(mode){
-    if (!isAdmin()) return;
-    if (typeof db === 'undefined' || navigator.onLine === false || (typeof firebaseIsConnected !== 'undefined' && !firebaseIsConnected)) { alert('Clear karne ke liye internet / Firebase connection zaruri hai.'); return; }
-    var all = mode === 'all';
-    if (!confirm((all ? '☠️ SAB KUCH CLEAR: tamam entries, routes, dukan-routes aur naye booker/dukan ki list delete hogi.' : '🗑️ Tamam ledger entries delete hongi.') + '\n\nUsers (login) aur branding delete nahi honge.\n\nPehle backup file download hogi. Aage barhein?')) return;
-    try { if (typeof downloadBackup === 'function') downloadBackup(); } catch (e) {}
-    setTimeout(function(){
-      var t = prompt('Tasdeeq ke liye bade huroof me DELETE likhein:');
-      if (t !== 'DELETE') { alert('Cancel kar diya. Kuch delete nahi hua.'); return; }
-      var ops = [db.ref('pos_transactions').set(null)];
-      if (all) ['pos_routes', 'pos_shop_routes', 'pos_bookers_master', 'pos_shops_master'].forEach(function(n){ ops.push(db.ref(n).set(null)); });
-      Promise.all(ops).then(function(){
-        transactions = [];
-        safeLocalSet(LOCAL_TX_KEY, []); safeLocalSet(LOCAL_TX_BASELINE_KEY, []);
-        try { localStorage.removeItem(LOCAL_TX_PENDING_KEY); } catch (e) {}
-        if (all) { routes = {}; shopMap = {}; mBookers = {}; mShops = {}; save(RK, routes); save(SK, shopMap); save(BK, mBookers); save(MK, mShops); }
-        try { setTxSyncStatus('synced'); } catch (e) {}
-        try { populateEntryBookersDropdown(); } catch (e) {}
-        try { refreshCurrentTab(); } catch (e) {}
-        alert('✅ Data clear ho gaya.' + (all ? '' : ' (Routes aur dukan-routes bache hain.)') + '\nDusre phones par app band karke dobara kholein.');
-      }).catch(function(){ alert('⚠️ Clear nahi ho saka (internet / Firebase Rules check karein). Kuch bhi delete nahi hua.'); });
-    }, 300);
   };
   window.renderRouteDay = function(){
     if (!canView()) return;

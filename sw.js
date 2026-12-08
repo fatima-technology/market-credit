@@ -1,11 +1,9 @@
 /* Offline app-shell cache. Install/update while online first. */
-const CACHE_NAME = 'ledger-shell-v3';
+const CACHE_NAME = 'ledger-shell-v4';
 const SHELL_URLS = ['./', './index.html'];
 const CDN_URLS = [
   'https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js',
   'https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js',
-  'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',
-  'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js',
   'https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js'
 ];
 self.addEventListener('install', event => {
