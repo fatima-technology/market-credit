@@ -1,5 +1,5 @@
 /* Offline app-shell cache. Install/update while online first. */
-const CACHE_NAME = 'ledger-shell-v2';
+const CACHE_NAME = 'ledger-shell-v3';
 const SHELL_URLS = ['./', './index.html'];
 const CDN_URLS = [
   'https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js',
@@ -18,7 +18,7 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter(k => (k.startsWith('ledger-shell-') || k.startsWith('alqadir-ledger-shell-')) && k !== CACHE_NAME).map(k => caches.delete(k)));
+    await Promise.all(keys.filter(k => (k.startsWith('ledger-shell-')) && k !== CACHE_NAME).map(k => caches.delete(k)));
     await self.clients.claim();
   })());
 });

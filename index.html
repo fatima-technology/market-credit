@@ -31,7 +31,7 @@
       var ns = (ok(cfg) ? cfg.projectId : 'nosetup') + ':';
       try {
         var P = Storage.prototype, g = P.getItem, st = P.setItem, rm = P.removeItem;
-        var pk = function(o, k){ try { return (o === window.localStorage && typeof k === 'string' && k.indexOf('alqadir_') === 0) ? ns + k : k; } catch (e) { return k; } };
+        var pk = function(o, k){ try { return (o === window.localStorage && typeof k === 'string' && k.indexOf('marketcredit_') === 0) ? ns + k : k; } catch (e) { return k; } };
         P.getItem = function(k){ return g.call(this, pk(this, k)); };
         P.setItem = function(k, v){ return st.call(this, pk(this, k), v); };
         P.removeItem = function(k){ return rm.call(this, pk(this, k)); };
@@ -39,7 +39,7 @@
 
       /* Distributor ka naam manifest/title ke liye (cache se) */
       window.__BRAND_NAME = '';
-      try { window.__BRAND_NAME = (JSON.parse(localStorage.getItem('alqadir_branding_v1') || '{}').dist || '').trim(); } catch (e) {}
+      try { window.__BRAND_NAME = (JSON.parse(localStorage.getItem('marketcredit_branding_v1') || '{}').dist || '').trim(); } catch (e) {}
 
       function parse(text){
         var o = {}, re = /["']?([A-Za-z]+)["']?\s*:\s*["']([^"']*)["']/g, m;
@@ -2461,16 +2461,16 @@ html.zoom-btn-dragging, html.zoom-btn-dragging body{ overscroll-behavior:none !i
 <style id="targeted-report-print-fix">
 /* Targeted print correction: render only the active report and prevent clipping/misaligned columns. */
 @media print {
-  body.alqadir-print-active .tab-content:not(.active) { display:none !important; visibility:hidden !important; }
-  body.alqadir-print-active .tab-content.active { display:block !important; visibility:visible !important; position:static !important; transform:none !important; overflow:visible !important; width:100% !important; max-width:100% !important; }
-  body.alqadir-print-active .tab-content.active table { width:100% !important; max-width:100% !important; min-width:0 !important; table-layout:auto !important; border-collapse:collapse !important; }
-  body.alqadir-print-active .tab-content.active table th,
-  body.alqadir-print-active .tab-content.active table td { overflow:visible !important; text-overflow:clip !important; white-space:normal !important; word-break:normal !important; overflow-wrap:anywhere !important; vertical-align:top !important; }
-  body.alqadir-print-active .tab-content.active .table-responsive,
-  body.alqadir-print-active .tab-content.active [style*="overflow:auto"],
-  body.alqadir-print-active .tab-content.active [style*="overflow-x:auto"] { overflow:visible !important; max-width:100% !important; }
-  body.alqadir-print-active .tab-content.active thead { display:table-header-group !important; }
-  body.alqadir-print-active .tab-content.active tr { break-inside:avoid !important; page-break-inside:avoid !important; }
+  body.marketcredit-print-active .tab-content:not(.active) { display:none !important; visibility:hidden !important; }
+  body.marketcredit-print-active .tab-content.active { display:block !important; visibility:visible !important; position:static !important; transform:none !important; overflow:visible !important; width:100% !important; max-width:100% !important; }
+  body.marketcredit-print-active .tab-content.active table { width:100% !important; max-width:100% !important; min-width:0 !important; table-layout:auto !important; border-collapse:collapse !important; }
+  body.marketcredit-print-active .tab-content.active table th,
+  body.marketcredit-print-active .tab-content.active table td { overflow:visible !important; text-overflow:clip !important; white-space:normal !important; word-break:normal !important; overflow-wrap:anywhere !important; vertical-align:top !important; }
+  body.marketcredit-print-active .tab-content.active .table-responsive,
+  body.marketcredit-print-active .tab-content.active [style*="overflow:auto"],
+  body.marketcredit-print-active .tab-content.active [style*="overflow-x:auto"] { overflow:visible !important; max-width:100% !important; }
+  body.marketcredit-print-active .tab-content.active thead { display:table-header-group !important; }
+  body.marketcredit-print-active .tab-content.active tr { break-inside:avoid !important; page-break-inside:avoid !important; }
 }
 </style>
 
@@ -3521,7 +3521,7 @@ body.night-theme .brand-header-text, body.game-theme .brand-header-text{ color:#
 </style>
 <script id="brand-system">
 (function(){
-  var KEY = 'alqadir_branding_v1';
+  var KEY = 'marketcredit_branding_v1';
   var FALLBACK = 'YOUR DISTRIBUTOR NAME';
   var DEF = { dist:'', distUr:'', distLogo:'', company:'', companyLogo:'', subtitle:'AUTHORIZED DISTRIBUTOR', partner:'OFFICIAL PARTNER', bgPhotos:[] };
   function norm(o){ o = o || {}; var r = {}; for (var k in DEF) r[k] = (o[k] === undefined || o[k] === null) ? DEF[k] : o[k]; if (!Array.isArray(r.bgPhotos)) r.bgPhotos = []; return r; }
@@ -3673,7 +3673,7 @@ body.night-theme .brand-header-text, body.game-theme .brand-header-text{ color:#
             document.body.classList.remove('night-theme');
             document.documentElement.classList.remove('night-theme');
             document.body.classList.add('day-theme');
-            try { localStorage.setItem('alqadir_theme', 'day'); } catch (_) {}
+            try { localStorage.setItem('marketcredit_theme', 'day'); } catch (_) {}
         }
         /* GAME DAY / NIGHT MODE — Night = dark game theme, Day = light design. Choice is remembered. */
         function applyGameMode(mode) {
@@ -3685,11 +3685,11 @@ body.night-theme .brand-header-text, body.game-theme .brand-header-text{ color:#
         function toggleDayNightTheme() {
             applyAutomaticTheme();
             const next = document.body.classList.contains('game-day') ? 'night' : 'day';
-            try { localStorage.setItem('alqadir_game_mode', next); } catch (_) {}
+            try { localStorage.setItem('marketcredit_game_mode', next); } catch (_) {}
             applyGameMode(next);
         }
         applyAutomaticTheme();
-        (function(){ let m = 'night'; try { m = localStorage.getItem('alqadir_game_mode') || 'night'; } catch (_) {} applyGameMode(m); })();
+        (function(){ let m = 'night'; try { m = localStorage.getItem('marketcredit_game_mode') || 'night'; } catch (_) {} applyGameMode(m); })();
         document.addEventListener('DOMContentLoaded', function(){ setReportZoomControlVisibility(); applyReportZoom(); });
 
         /* Booker profile photo is stored only on this device/browser. */
@@ -3701,7 +3701,7 @@ body.night-theme .brand-header-text, body.game-theme .brand-header-text{ color:#
             const reader = new FileReader();
             reader.onload = function(){
                 const username = String((window.currentUser && (currentUser.username || currentUser.bookerName)) || document.getElementById('loggedUsername')?.textContent || 'user').trim().toLowerCase();
-                const key = 'alqadir_profile_photo_' + username.replace(/[^a-z0-9_-]/g,'_');
+                const key = 'marketcredit_profile_photo_' + username.replace(/[^a-z0-9_-]/g,'_');
                 try { localStorage.setItem(key, reader.result); showDrawerProfilePhoto(reader.result); }
                 catch(e) { alert('Photo could not be saved on this device.'); }
             };
@@ -3714,7 +3714,7 @@ body.night-theme .brand-header-text, body.game-theme .brand-header-text{ color:#
         function loadDrawerProfilePhoto(){
             const name=String((window.currentUser && (currentUser.username || currentUser.bookerName)) || document.getElementById('loggedUsername')?.textContent || '').trim().toLowerCase();
             if(!name) return;
-            try { const src=localStorage.getItem('alqadir_profile_photo_'+name.replace(/[^a-z0-9_-]/g,'_')); if(src) showDrawerProfilePhoto(src); } catch(_){}
+            try { const src=localStorage.getItem('marketcredit_profile_photo_'+name.replace(/[^a-z0-9_-]/g,'_')); if(src) showDrawerProfilePhoto(src); } catch(_){}
         }
 
         /* COMPACT PROFILE MENU */
@@ -3787,7 +3787,7 @@ body.night-theme .brand-header-text, body.game-theme .brand-header-text{ color:#
         function notifyPreviousCreditsOnLogin() {
             const items = renderPreviousCreditNotifications();
             if (!currentUser || !items.length) return;
-            const key = 'alqadir_prev_credit_notified_' + cleanStr(currentUser.username);
+            const key = 'marketcredit_prev_credit_notified_' + cleanStr(currentUser.username);
             const signature = items.slice(0, 100).map(x => cleanStr(x.shop) + ':' + Math.round(x.balance*100)/100).join('|');
             const previous = sessionStorage.getItem(key);
             if (previous === signature) return;
@@ -4003,7 +4003,7 @@ body.night-theme .brand-header-text, body.game-theme .brand-header-text{ color:#
             if (!key) return String(w || '');
             return URDU_NAME_DICT[key] || romanToUrduWord(key);
         }
-        let __urduNameOverrides = (() => { try { return JSON.parse(localStorage.getItem('alqadir_urdu_names_v1') || '{}') || {}; } catch (_) { return {}; } })();
+        let __urduNameOverrides = (() => { try { return JSON.parse(localStorage.getItem('marketcredit_urdu_names_v1') || '{}') || {}; } catch (_) { return {}; } })();
         function urduBookerKey(name) { return String(name || '').trim().replace(/\s+/g, ' ').toUpperCase(); }
         function getUrduName(name) {
             const k = urduBookerKey(name);
@@ -4021,7 +4021,7 @@ body.night-theme .brand-header-text, body.game-theme .brand-header-text{ color:#
             if (v === null) return;
             const k = presenceKey(urduBookerKey(name)), val = v.trim();
             if (val) __urduNameOverrides[k] = val; else delete __urduNameOverrides[k];
-            try { localStorage.setItem('alqadir_urdu_names_v1', JSON.stringify(__urduNameOverrides)); } catch (_) {}
+            try { localStorage.setItem('marketcredit_urdu_names_v1', JSON.stringify(__urduNameOverrides)); } catch (_) {}
             try { renderDashboard(); } catch (_) {}
             try { await (val ? db.ref('pos_booker_urdu_names/' + k).set(val) : db.ref('pos_booker_urdu_names/' + k).remove()); }
             catch (e) { alert('Firebase par save nahi hua (internet / Rules check karein). Sirf is device par badla hai.'); }
@@ -4091,7 +4091,7 @@ body.night-theme .brand-header-text, body.game-theme .brand-header-text{ color:#
         /* PERSISTENT BOOKER SESSION + MOBILE BACK GUARD
            Keep the logged-in user alive across mobile/browser back/reload. Only the
            explicit Logout action clears this session. */
-        const PERSISTENT_SESSION_KEY = 'alqadir_current_user_v2';
+        const PERSISTENT_SESSION_KEY = 'marketcredit_current_user_v2';
         let appBackGuardStarted = false;
         function persistCurrentUserSession(user) {
             try {
@@ -4115,17 +4115,17 @@ body.night-theme .brand-header-text, body.game-theme .brand-header-text{ color:#
             if (appBackGuardStarted) return;
             appBackGuardStarted = true;
             try {
-                history.replaceState({ alqadirApp: true }, document.title, window.location.href);
-                history.pushState({ alqadirApp: true }, document.title, window.location.href);
+                history.replaceState({ marketcreditApp: true }, document.title, window.location.href);
+                history.pushState({ marketcreditApp: true }, document.title, window.location.href);
             } catch (e) {}
             window.addEventListener('popstate', function () {
                 if (!currentUser) return;
-                try { history.pushState({ alqadirApp: true }, document.title, window.location.href); } catch (e) {}
+                try { history.pushState({ marketcreditApp: true }, document.title, window.location.href); } catch (e) {}
             });
         }
 
         /* MOBILE BACKGROUND SESSION — 1 hour grace period, then automatic logout. */
-        const APP_BACKGROUND_KEY = 'alqadir_background_started_v1';
+        const APP_BACKGROUND_KEY = 'marketcredit_background_started_v1';
         const APP_BACKGROUND_LIMIT_MS = 60 * 60 * 1000;
         let appBackgroundGuardBound = false;
 
@@ -4159,7 +4159,7 @@ body.night-theme .brand-header-text, body.game-theme .brand-header-text{ color:#
         function refreshCloudAfterMobileResume() {
             if (!currentUser || typeof db === 'undefined') return;
             try { db.goOnline(); } catch (e) {}
-            try { if (localStorage.getItem('alqadir_transactions_pending_sync_v1') === '1') { if (typeof syncPendingTransactionsSafely === 'function') syncPendingTransactionsSafely(); return; } } catch (_) {}
+            try { if (localStorage.getItem('marketcredit_transactions_pending_sync_v1') === '1') { if (typeof syncPendingTransactionsSafely === 'function') syncPendingTransactionsSafely(); return; } } catch (_) {}
             db.ref('pos_transactions').once('value').then(snapshot => {
                 const val=snapshot.val();
                 if(val){
@@ -4255,7 +4255,7 @@ body.night-theme .brand-header-text, body.game-theme .brand-header-text{ color:#
         // before Firebase requests, so refresh does not wait 1-2 seconds for user data.
         try {
             const localUsers = (() => {
-                try { const v = localStorage.getItem('alqadir_users_safety_v1'); return v ? JSON.parse(v) : null; }
+                try { const v = localStorage.getItem('marketcredit_users_safety_v1'); return v ? JSON.parse(v) : null; }
                 catch (e) { return null; }
             })();
             if (Array.isArray(localUsers) && localUsers.length) USERS_DATABASE = localUsers;
@@ -4513,8 +4513,8 @@ body.night-theme .print-date-bar > div{color:#f4f6f8 !important;}
 
         /* LOCAL DATA SAFETY + SAFE CLOUD WRITES */
 
-        const LOCAL_TX_KEY = 'alqadir_transactions_safety_v1';
-        const LOCAL_USERS_KEY = 'alqadir_users_safety_v1';
+        const LOCAL_TX_KEY = 'marketcredit_transactions_safety_v1';
+        const LOCAL_USERS_KEY = 'marketcredit_users_safety_v1';
         let cloudTxReady = false;
         let cloudUsersReady = false;
 
@@ -4526,9 +4526,9 @@ body.night-theme .print-date-bar > div{color:#f4f6f8 !important;}
         }
         function safeLocalRemove(key) { try { localStorage.removeItem(key); } catch (e) {} }
 
-        const LOCAL_TX_PENDING_KEY = 'alqadir_transactions_pending_sync_v1';
-        const LOCAL_TX_SYNC_STATUS_KEY = 'alqadir_transactions_sync_status_v1';
-        const LOCAL_TX_BASELINE_KEY = 'alqadir_transactions_cloud_baseline_v1';
+        const LOCAL_TX_PENDING_KEY = 'marketcredit_transactions_pending_sync_v1';
+        const LOCAL_TX_SYNC_STATUS_KEY = 'marketcredit_transactions_sync_status_v1';
+        const LOCAL_TX_BASELINE_KEY = 'marketcredit_transactions_cloud_baseline_v1';
         function transactionSignature(t) {
             const norm = v => String(v ?? '').trim().toUpperCase().replace(/\s+/g, ' ');
             return [normalizeDate(t.date || ''), norm(t.booker), norm(t.shop), norm(t.ref),
@@ -4578,9 +4578,9 @@ body.night-theme .print-date-bar > div{color:#f4f6f8 !important;}
         }
         function setTxSyncStatus(status) {
             try { localStorage.setItem(LOCAL_TX_SYNC_STATUS_KEY, status); } catch (_) {}
-            let badge = document.getElementById('alqadirOfflineStatus');
+            let badge = document.getElementById('marketcreditOfflineStatus');
             if (!badge) {
-                badge = document.createElement('div'); badge.id = 'alqadirOfflineStatus';
+                badge = document.createElement('div'); badge.id = 'marketcreditOfflineStatus';
                 badge.style.cssText = 'position:fixed;z-index:99999;right:12px;bottom:12px;padding:7px 11px;border-radius:18px;font:600 11px Arial,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.22);pointer-events:none;';
                 document.body.appendChild(badge);
             }
@@ -4692,7 +4692,7 @@ body.night-theme .print-date-bar > div{color:#f4f6f8 !important;}
         db.ref('pos_booker_urdu_names').on('value', snapshot => {
             const val = (snapshot && snapshot.val) ? snapshot.val() : null;
             __urduNameOverrides = val || {};
-            try { localStorage.setItem('alqadir_urdu_names_v1', JSON.stringify(__urduNameOverrides)); } catch (_) {}
+            try { localStorage.setItem('marketcredit_urdu_names_v1', JSON.stringify(__urduNameOverrides)); } catch (_) {}
             try { if (document.getElementById('dashboard')?.classList.contains('active')) renderDashboard(); } catch (_) {}
         });
 
@@ -6945,7 +6945,7 @@ body.night-theme .print-date-bar > div{color:#f4f6f8 !important;}
            Selected date par SIRF woh shops: jin ka purana balance tha, us din purana poora wapas nahi
            aaya (kuch nahi ya thora aaya), aur phir bhi naya credit diya gaya.
            Purana clear + naya credit, sirf recovery, aur nayi shops report me NAHI aati. */
-        const DR_HIDDEN_KEY = 'alqadir_dr_hidden_bookers_v1';
+        const DR_HIDDEN_KEY = 'marketcredit_dr_hidden_bookers_v1';
         function drTodayYmd() { const n = new Date(); return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`; }
         function drTxYmd(t) { const p = normalizeDate(t && t.date ? t.date : '').toString().split('-'); return p.length === 3 ? `${p[2].padStart(4,'0')}-${p[1].padStart(2,'0')}-${p[0].padStart(2,'0')}` : ''; }
         function drGetHidden() { try { return new Set(JSON.parse(localStorage.getItem(DR_HIDDEN_KEY) || '[]')); } catch (_) { return new Set(); } }
@@ -7072,7 +7072,7 @@ body.night-theme .print-date-bar > div{color:#f4f6f8 !important;}
            recovery se poora wapas na aa jaye. Har shop ka jawab dena lazmi hai; jawab Firebase
            (pos_booker_cautions) me save hota hai aur Admin Day Report me dekh sakta hai. */
         const BC_REASONS = ['Kal tak recovery ho jayegi', 'Is hafte me recovery ho jayegi', 'Shop wala payment nahi de raha', 'Shop band thi / malik nahi mila', 'Amount par ikhtilaf (dispute) hai', 'Doosri wajah (note likhein)'];
-        const BC_QUEUE_KEY = 'alqadir_caution_pending_v1';
+        const BC_QUEUE_KEY = 'marketcredit_caution_pending_v1';
         /* Caution rule: shop ka jo credit 30 din se zyada purana hai aur abhi tak clear nahi hua (FIFO:
            recovery hamesha sabse purane bill se kat'ti hai). Jo shops har visit par purana clear kar ke
            naya credit leti hain, un ka koi bill 30 din purana nahi hota — is liye woh nahi aatin.
@@ -7125,7 +7125,7 @@ body.night-theme .print-date-bar > div{color:#f4f6f8 !important;}
            Firebase: pos_booker_promises/<user>/<shop>. Date guzarne ke baad agar shop clear na ho to caution phir aata hai. */
         const BC_MAX_DAYS = 30;
         function bcAddDays(ymd, n) { const [y, m, d] = ymd.split('-').map(Number); const dt = new Date(y, m - 1, d + n); return `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`; }
-        function bcLocalPromises(ukey) { try { return JSON.parse(localStorage.getItem('alqadir_promises_' + ukey) || '{}') || {}; } catch (_) { return {}; } }
+        function bcLocalPromises(ukey) { try { return JSON.parse(localStorage.getItem('marketcredit_promises_' + ukey) || '{}') || {}; } catch (_) { return {}; } }
         async function loadBookerPromises(ukey) {
             const local = bcLocalPromises(ukey);
             let remote = {};
@@ -7135,7 +7135,7 @@ body.night-theme .print-date-bar > div{color:#f4f6f8 !important;}
             } catch (_) {}
             const merged = { ...remote };
             Object.keys(local).forEach(k => { if (!merged[k] || Number(local[k].savedAt || 0) > Number(merged[k].savedAt || 0)) merged[k] = local[k]; });
-            try { localStorage.setItem('alqadir_promises_' + ukey, JSON.stringify(merged)); } catch (_) {}
+            try { localStorage.setItem('marketcredit_promises_' + ukey, JSON.stringify(merged)); } catch (_) {}
             return merged;
         }
         /* shop is on hold when the promise belongs to the same unpaid chain and its date has not passed */
@@ -7148,7 +7148,7 @@ body.night-theme .print-date-bar > div{color:#f4f6f8 !important;}
             });
         }
         /* ADMIN HIDE — jin shops ka caution booker ko nahi jana (Firebase: pos_caution_hidden/<shop>) */
-        const CA_HIDDEN_LOCAL = 'alqadir_caution_hidden_v1';
+        const CA_HIDDEN_LOCAL = 'marketcredit_caution_hidden_v1';
         let __cautionHidden = (() => { try { return JSON.parse(localStorage.getItem(CA_HIDDEN_LOCAL) || '{}') || {}; } catch (_) { return {}; } })();
         async function loadCautionHidden() {
             // Local-first rules: never discard local entries when cloud is empty/stale/unreachable.
@@ -7221,7 +7221,7 @@ body.night-theme .print-date-bar > div{color:#f4f6f8 !important;}
         async function maybeShowBookerCaution() {
             if (!currentUser || String(currentUser.role || '').toLowerCase() !== 'booker' || !cloudTxReady || __cautionBusy) return;
             if (document.getElementById('bookerCautionModal')) return;
-            const today = drTodayYmd(), ukey = presenceKey(currentUser.username), lk = 'alqadir_caution_done_' + ukey;
+            const today = drTodayYmd(), ukey = presenceKey(currentUser.username), lk = 'marketcredit_caution_done_' + ukey;
             try { flushPendingCautionReplies(); } catch (_) {}
             try { if (localStorage.getItem(lk) === today) return; } catch (_) {}
             __cautionBusy = true;
@@ -8126,7 +8126,7 @@ body.night-theme .print-date-bar > div{color:#f4f6f8 !important;}
                 x.fillStyle = g; x.fillRect(0, 0, W, H);
                 const rg = x.createRadialGradient(W / 2, H / 2, 10, W / 2, H / 2, W * 0.45); rg.addColorStop(0, 'rgba(150,12,28,.40)'); rg.addColorStop(1, 'rgba(0,0,0,0)');
                 x.fillStyle = rg; x.fillRect(0, 0, W, H);
-                /* faint AL QADIR watermark */
+                /* faint MARKET CREDIT watermark */
                 x.save(); x.translate(W / 2, H / 2 + 8); x.rotate(-5 * Math.PI / 180); x.textAlign = 'center'; x.textBaseline = 'middle';
                 x.font = '900 80px Cinzel, Georgia, serif'; x.fillStyle = 'rgba(255,43,61,.10)'; x.fillText(String(info.title || '').toUpperCase().split(' ').slice(0, 2).join(' ').slice(0, 12), 0, 0); x.restore();
                 /* bottom red bar */
@@ -8531,7 +8531,7 @@ body.night-theme .print-date-bar > div{color:#f4f6f8 !important;}
 
 
         /* COMPANY PROFILE + CUSTOM XLSX TEMPLATE */
-        const CP_STORE_KEY='alqadir_company_profile_v1', CP_MAP_KEY='alqadir_xlsx_mapping_v1';
+        const CP_STORE_KEY='marketcredit_company_profile_v1', CP_MAP_KEY='marketcredit_xlsx_mapping_v1';
         let cpWorkbook=null, cpSheetName='', cpTemplateName='';
         function cpRead(){try{return JSON.parse(localStorage.getItem(CP_STORE_KEY)||'{}')}catch(e){return {}}}
         function cpFileData(file,previewId,key){if(!file)return; if(file.size>700*1024){alert('Image 700 KB se chhoti rakhein.');return;} const rd=new FileReader();rd.onload=()=>{const d=cpRead();d[key]=rd.result;try{localStorage.setItem(CP_STORE_KEY,JSON.stringify(d));const p=document.getElementById(previewId);if(p)p.innerHTML=`<img src="${rd.result}" alt="Preview" style="max-width:220px;max-height:90px;object-fit:contain;margin-top:6px;">`;}catch(e){alert('Browser storage full. Chhoti image upload karein.');}};rd.readAsDataURL(file)}
@@ -8736,7 +8736,7 @@ body.night-theme .print-date-bar > div{color:#f4f6f8 !important;}
     }
 
     /* Restore saved position, otherwise use a safe mobile position. */
-    const KEY='alqadir_report_zoom_position_v3';
+    const KEY='marketcredit_report_zoom_position_v3';
     let saved=null;
     try{ saved=JSON.parse(localStorage.getItem(KEY)||'null'); }catch(e){}
     function clampPosition(){
@@ -9001,9 +9001,9 @@ body.night-theme .print-date-bar > div{color:#f4f6f8 !important;}
   var iconSrc = (document.querySelector('link[rel="apple-touch-icon"]') || {}).href || '';
   try { document.getElementById('installAppBtnIcon').src = iconSrc; } catch(e){}
   function standalone(){ return (window.matchMedia && (matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: window-controls-overlay)').matches)) || window.navigator.standalone === true; }
-  function dismissedToday(){ try { return localStorage.getItem('alqadir_install_dismiss') === new Date().toDateString(); } catch(e){ return false; } }
+  function dismissedToday(){ try { return localStorage.getItem('marketcredit_install_dismiss') === new Date().toDateString(); } catch(e){ return false; } }
   function show(){ if (!standalone() && !dismissedToday()) btn.classList.add('show'); }
-  window.hideInstallButton = function(remember){ btn.classList.remove('show'); if (remember) { try { localStorage.setItem('alqadir_install_dismiss', new Date().toDateString()); } catch(e){} } };
+  window.hideInstallButton = function(remember){ btn.classList.remove('show'); if (remember) { try { localStorage.setItem('marketcredit_install_dismiss', new Date().toDateString()); } catch(e){} } };
   document.querySelectorAll('.install-app-menu').forEach(function(b){ if (standalone()) b.style.display = 'none'; });
 
   window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); deferred = e; show(); });
@@ -9123,7 +9123,7 @@ body.night-theme .print-date-bar > div{color:#f4f6f8 !important;}
    Internet ho to hamesha sync hota rahe. Raat 12 ke baad agar internet nahi ho to auto logout.
    Offline ki hui entries phone me mehfooz rehti hain aur dobara login/net aane par khud sync hoti hain. */
 (function(){
-  var DAY_KEY = 'alqadir_session_online_day_v1', startedAt = Date.now();
+  var DAY_KEY = 'marketcredit_session_online_day_v1', startedAt = Date.now();
   function today(){ var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
   function hasUser(){ try { return typeof currentUser !== 'undefined' && !!currentUser; } catch (e) { return false; } }
   function connected(){ try { return navigator.onLine !== false && firebaseIsConnected === true; } catch (e) { return false; } }
@@ -9157,7 +9157,7 @@ body.night-theme .print-date-bar > div{color:#f4f6f8 !important;}
   /* pending offline entries ko net aate hi dobara bhejte raho */
   setInterval(function(){
     try {
-      if (hasUser() && connected() && localStorage.getItem('alqadir_transactions_pending_sync_v1') === '1' && typeof syncPendingTransactionsSafely === 'function') syncPendingTransactionsSafely();
+      if (hasUser() && connected() && localStorage.getItem('marketcredit_transactions_pending_sync_v1') === '1' && typeof syncPendingTransactionsSafely === 'function') syncPendingTransactionsSafely();
     } catch (e) {}
   }, 20000);
 })();
@@ -9165,7 +9165,7 @@ body.night-theme .print-date-bar > div{color:#f4f6f8 !important;}
 <script id="route-day-report-js">
 (function(){
   var DAYS = [ {n:1,en:'Monday',s:'Mon'}, {n:2,en:'Tuesday',s:'Tue'}, {n:3,en:'Wednesday',s:'Wed'}, {n:4,en:'Thursday',s:'Thu'}, {n:5,en:'Friday',s:'Fri'}, {n:6,en:'Saturday',s:'Sat'}, {n:0,en:'Sunday',s:'Sun'} ];
-  var RK = 'alqadir_routes_v1', SK = 'alqadir_shoproutes_v1', BK = 'alqadir_mbookers_v1', MK = 'alqadir_mshops_v1';
+  var RK = 'marketcredit_routes_v1', SK = 'marketcredit_shoproutes_v1', BK = 'marketcredit_mbookers_v1', MK = 'marketcredit_mshops_v1';
   function load(k){ try { return JSON.parse(localStorage.getItem(k) || '{}') || {}; } catch (e) { return {}; } }
   var routes = load(RK), shopMap = load(SK), mBookers = load(BK), mShops = load(MK), bound = false, aList = [];
   function $(id){ return document.getElementById(id); }
@@ -9532,7 +9532,7 @@ body.night-theme .print-date-bar > div{color:#f4f6f8 !important;}
   };
 })();
 </script>
-<script id="alqadir-offline-registration">
+<script id="marketcredit-offline-registration">
 (function(){
   if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol)) return;
   window.addEventListener('load', function(){ navigator.serviceWorker.register('./sw.js').catch(function(e){ console.warn('Offline shell cache registration failed',e); }); });
@@ -9540,8 +9540,8 @@ body.night-theme .print-date-bar > div{color:#f4f6f8 !important;}
 </script>
 <script id="targeted-report-print-hooks">
 (function(){
-  function setPrintScope(){ document.body.classList.add('alqadir-print-active'); }
-  function clearPrintScope(){ document.body.classList.remove('alqadir-print-active'); }
+  function setPrintScope(){ document.body.classList.add('marketcredit-print-active'); }
+  function clearPrintScope(){ document.body.classList.remove('marketcredit-print-active'); }
   window.addEventListener('beforeprint', setPrintScope);
   window.addEventListener('afterprint', clearPrintScope);
   document.addEventListener('click', function(ev){
